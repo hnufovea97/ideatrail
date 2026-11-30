@@ -1,0 +1,70 @@
+/* Ideatrail design tokens — DESIGN.md (repo root) is the source of truth. ADR-0022.
+   Base tone = B "조용한 금고" (calm vault). Inside `.proof` = C "또렷한 증명서" (clear certificate):
+   only where a fingerprint is shown or a proof is checked/exported. Components use the same token
+   names everywhere; `.proof` remaps them, so a part placed inside a proof area changes on its own. */
+:root {
+  color-scheme: light dark;
+  /* night band (nav + hero only) */
+  --night: #1C1B2B; --night-pill: #34334A; --on-night: #EDEDF3; --on-night-sub: #C3C3D6; --night-accent: #9CB4E8;
+  /* surfaces */
+  --bg: #FBFCFD; --card: #FFFFFF; --tint: #EDECFB; --paper: #E4E2F5; --line: #DCDAEB;
+  /* text */
+  --text: #28253B; --text-body: #3A3652; --text-sub: #554E7B; --text-off: #8F8AA8;
+  /* action */
+  --primary: #5266EB; --on-primary: #FFFFFF; --primary-strong: #3A4BC4; --primary-soft: #EDECFB; --link: #4253D1;
+  /* meaning: green = confirmed, amber = waiting, red = problem */
+  --ok: #2D5B1C; --ok-bg: #E3EFD9; --wait: #633806; --wait-bg: #FAEEDA; --err: #791F1F; --err-bg: #FCEBEB;
+  /* proof seal (used by the bridge chip outside proof areas too) */
+  --seal: #9FE870; --on-seal: #163300;
+
+  /* type */
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --weight-light: 350; --weight-body: 400; --weight-ui: 500; --weight-heading: 500; --weight-strong: 600;
+  --size-display: 40px; --size-h1: 30px; --size-h2: 22px; --size-lead: 18px; --size-body: 16px; --size-sub: 14px; --size-small: 12px;
+  --leading-tight: 1.3; --leading-body: 1.65; --tracking-heading: -0.2px;
+
+  /* space (4px grid) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-section: 80px;
+
+  /* shape: tonal, not outlined */
+  --radius-small: 8px; --radius-card: 16px; --radius-button: 40px; --radius-badge: 40px;
+  --border-card: 0; --shadow-card: none; --shadow-pop: 0 8px 24px rgba(28, 27, 43, 0.12);
+
+  /* motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1); --dur-quick: 120ms; --dur-enter: 180ms;
+}
+
+/* C "또렷한 증명서" — fingerprint / proof areas only */
+.proof {
+  --bg: #E8EBE6; --card: #FFFFFF; --tint: #F2F5EF; --paper: #D3D9CD; --line: #C9CFC4;
+  --text: #0E0F0C; --text-body: #2A2C28; --text-sub: #454745; --text-off: #868685;
+  --primary: #9FE870; --on-primary: #163300; --primary-strong: #163300; --primary-soft: #E2F6D5; --link: #1E5E2A;
+  --ok: #054D28; --ok-bg: #E2F6D5;
+  --weight-heading: 800; --tracking-heading: -0.8px;
+  --radius-card: 20px; --radius-button: 40px; --border-card: 1px solid var(--line);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --night: #11111A; --night-pill: #2A2A3E; --on-night: #EDEDF3; --on-night-sub: #B9B8CE; --night-accent: #9CB4E8;
+    --bg: #171721; --card: #1E1E2A; --tint: #24243A; --paper: #33334A; --line: #2E2E44;
+    --text: #EDEDF3; --text-body: #D6D5E3; --text-sub: #B0AFC6; --text-off: #6E6C88;
+    --primary: #8C9BFF; --on-primary: #14142A; --primary-strong: #B9C2FF; --primary-soft: #24243A; --link: #A5B1FF;
+    --ok: #B9E39A; --ok-bg: #243320; --wait: #FAC775; --wait-bg: #3D2A0C; --err: #F7C1C1; --err-bg: #501313;
+    --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .proof {
+    --bg: #1B1F19; --card: #232821; --tint: #2A3027; --paper: #3A4236; --line: #3A4236;
+    --text: #EEF1EA; --text-body: #D7DCD2; --text-sub: #B9BEB4; --text-off: #7E847A;
+    --primary: #9FE870; --on-primary: #163300; --primary-strong: #CDFFAD; --primary-soft: #1F3315; --link: #B6EF8F;
+    --ok: #B6EF8F; --ok-bg: #1F3315;
+  }
+}
+
+/* seam: entering a proof area */
+.proof { background: var(--bg); color: var(--text-body); border-radius: var(--radius-card); }
+@media (prefers-reduced-motion: no-preference) {
+  .proof { animation: proof-enter var(--dur-enter) var(--ease); }
+}
+@keyframes proof-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
