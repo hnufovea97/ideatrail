@@ -1,0 +1,62 @@
+---
+// Public pages (M7): night band on top (DESIGN.md §1), light body, search metadata (7.4). Indexable, unlike Base.astro.
+import "../styles/tokens.css";
+import "../styles/public.css";
+import { PUBLIC_PAGES, SITE, SITE_NAME, absolute } from "../lib/site";
+import { PUBLIC } from "../lib/public-copy";
+interface Props { path: string }
+const { path } = Astro.props;
+const page = PUBLIC_PAGES.find((p) => p.path === path);
+if (!page) throw new Error(`not a public page: ${path}`);
+const url = absolute(SITE, path);
+const title = path === "/" ? `${SITE_NAME} · ${page.title}` : `${page.title} · ${SITE_NAME}`;
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org", "@type": "WebPage", name: title, description: page.description, url, inLanguage: "ko",
+  isPartOf: { "@type": "WebSite", name: SITE_NAME, url: absolute(SITE, "/") },
+});
+const nav = PUBLIC.nav;
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>{title}</title>
+    <meta name="description" content={page.description}>
+    <link rel="canonical" href={url}>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content={SITE_NAME}>
+    <meta property="og:locale" content="ko_KR">
+    <meta property="og:title" content={title}>
+    <meta property="og:description" content={page.description}>
+    <meta property="og:url" content={url}>
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#1C1B2B">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="stylesheet" href="/fonts/pretendard/pretendard.css">
+    <script type="application/ld+json" set:html={jsonLd} />
+  </head>
+  <body class="pub">
+    <a class="skip" href="#main">{nav.skip}</a>
+    <header class="pub-top">
+      <nav class="pub-nav" aria-label={nav.label}>
+        <a class="pub-logo" href="/">{SITE_NAME}</a>
+        <ul>
+          <li><a href="/demo" aria-current={path === "/demo" ? "page" : undefined}>{nav.demo}</a></li>
+          <li><a href="/how" aria-current={path === "/how" ? "page" : undefined}>{nav.how}</a></li>
+          <li><a href="/verify" aria-current={path === "/verify" ? "page" : undefined}>{nav.verify}</a></li>
+        </ul>
+      </nav>
+      <div class="pub-hero"><slot name="hero" /></div>
+    </header>
+    <main id="main" class="pub-main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="pub-foot">
+      <a href="https://github.com/hnufovea97/ideatrail">{nav.code}</a>
+      <span>{nav.license}</span>
+    </footer>
+  </body>
+</html>
