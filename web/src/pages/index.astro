@@ -1,0 +1,47 @@
+---
+// 7.1 `/`: open on this device · see the example · just verify · the install lines (UX설계 ⓪).
+import Public from "../layouts/Public.astro";
+import { INSTALL_LINES, PUBLIC } from "../lib/public-copy";
+const c = PUBLIC.home;
+---
+<Public path="/">
+  <Fragment slot="hero">
+    <p class="eyebrow">{c.eyebrow}</p>
+    <h1 class="display">{c.title[0]}<br>{c.title[1]}</h1>
+    <p class="lead">{c.lead}</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/home">{c.open}</a>
+      <a class="btn btn-night" href="/demo">{c.demo}</a>
+      <a class="quiet" href="/verify">{c.verifyOnly} →</a>
+    </div>
+  </Fragment>
+
+  <section aria-labelledby="points-title">
+    <h2 id="points-title" class="sr-only">{c.eyebrow}</h2>
+    <ul class="tiles">
+      {c.points.map((p) => <li class="tile"><b>{p.head}</b><span>{p.body}</span></li>)}
+    </ul>
+  </section>
+
+  <section class="install" aria-labelledby="install-title">
+    <h2 id="install-title">{c.installTitle}</h2>
+    <p>{c.installLead}</p>
+    <ol>
+      {INSTALL_LINES.map((line, i) => (
+        <li><code id={`install-${i}`}>{line}</code><button type="button" class="btn btn-soft" data-copy={`install-${i}`}>{c.copy}</button></li>
+      ))}
+    </ol>
+    <p class="copy-status" role="status" data-copied={c.copied} data-failed={c.copyFailed}></p>
+  </section>
+
+  <section>
+    <p>{c.limit}</p>
+    <p class="sub">{c.browsers}</p>
+  </section>
+</Public>
+
+<script>
+  import { wireCopyButtons } from "../lib/copy-buttons";
+  wireCopyButtons(document);
+</script>
+
