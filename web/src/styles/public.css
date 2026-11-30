@@ -72,6 +72,8 @@ details.tech p { color: var(--text-sub); font-size: var(--size-sub); }
 .seal::before { content: "✓"; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--on-primary); color: var(--primary); font-size: 11px; }
 .field { display: grid; gap: var(--space-1); }
 .field > span { color: var(--text); font-weight: var(--weight-strong); }
+.field > span.sub { color: var(--text-sub); font-weight: var(--weight-body); }
+.proof form { display: grid; gap: var(--space-5); }
 .field input[type="file"] { font: inherit; font-size: var(--size-sub); color: var(--text-body); background: var(--card); border: var(--border-card); border-radius: var(--radius-small); padding: 10px; min-height: 44px; width: 100%; }
 fieldset.field { border: 0; margin: 0; padding: 0; }
 fieldset.field legend { color: var(--text); font-weight: var(--weight-strong); padding: 0; margin-bottom: var(--space-1); }
@@ -86,6 +88,18 @@ fieldset.field legend { color: var(--text); font-weight: var(--weight-strong); p
 .fp-table { width: 100%; border-collapse: collapse; font-size: var(--size-sub); background: var(--card); border-radius: var(--radius-small); overflow: hidden; }
 .fp-table th, .fp-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .fp-table th { color: var(--text); font-weight: var(--weight-strong); }
+/* Phone (360px): cells keep their words whole and the table scrolls inside .table-wrap; only the case names may wrap. */
+.fp-table th, .fp-table td { white-space: nowrap; }
+.fp-table tbody th { white-space: normal; min-width: 7.5em; }
+/* Phones: each row stacks (case / text · seed / fingerprint) so the fingerprint, the point of the table, is always in view. */
+@media (max-width: 560px) {
+  .fp-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .fp-table, .fp-table tbody { display: block; }
+  .fp-table tr { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--space-3); padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .fp-table tr > * { padding: 0; border: 0; }
+  .fp-table tbody th { grid-column: 1 / -1; min-width: 0; }
+  .fp-table td.fp[data-full] { grid-column: 1 / -1; font-size: var(--size-body); }
+}
 .fp-table td.fp { font-family: var(--font-mono); font-weight: 600; letter-spacing: 0.06em; color: var(--text); white-space: nowrap; }
 .table-wrap { overflow-x: auto; }
 
