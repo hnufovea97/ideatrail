@@ -20,8 +20,11 @@ const APP_PATHS = ["/start", "/connect", "/home", "/v1/"];
 
 export const absolute = (site: string, path: string): string => `${site.replace(/\/+$/, "")}${path}`;
 
+/** The URL the Worker serves without a redirect: Astro writes demo/index.html, so /demo answers 307 → /demo/. */
+export const hrefOf = (path: string): string => (path === "/" ? "/" : `${path}/`);
+
 export function sitemapXml(site: string): string {
-  const urls = PUBLIC_PAGES.map((p) => `  <url><loc>${absolute(site, p.path)}</loc></url>`).join("\n");
+  const urls = PUBLIC_PAGES.map((p) => `  <url><loc>${absolute(site, hrefOf(p.path))}</loc></url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
@@ -30,6 +33,6 @@ export function robotsTxt(site: string): string {
 }
 
 export function llmsTxt(site: string): string {
-  const links = PUBLIC_PAGES.map((p) => `- [${p.title}](${absolute(site, p.path)}): ${p.description}`).join("\n");
+  const links = PUBLIC_PAGES.map((p) => `- [${p.title}](${absolute(site, hrefOf(p.path))}): ${p.description}`).join("\n");
   return `# ${SITE_NAME}\n\n> ${SUMMARY}\n\n내용은 기기에서 잠근 뒤 보관해서 Ideatrail 서버는 읽을 수 없어요. 코드는 공개돼 있어요.\n\n## 페이지\n\n${links}\n`;
 }

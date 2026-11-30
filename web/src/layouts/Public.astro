@@ -2,13 +2,13 @@
 // Public pages (M7): night band on top (DESIGN.md §1), light body, search metadata (7.4). Indexable, unlike Base.astro.
 import "../styles/tokens.css";
 import "../styles/public.css";
-import { PUBLIC_PAGES, SITE, SITE_NAME, absolute } from "../lib/site";
+import { PUBLIC_PAGES, SITE, SITE_NAME, absolute, hrefOf } from "../lib/site";
 import { PUBLIC } from "../lib/public-copy";
 interface Props { path: string }
 const { path } = Astro.props;
 const page = PUBLIC_PAGES.find((p) => p.path === path);
 if (!page) throw new Error(`not a public page: ${path}`);
-const url = absolute(SITE, path);
+const url = absolute(SITE, hrefOf(path));
 const title = path === "/" ? `${SITE_NAME} · ${page.title}` : `${page.title} · ${SITE_NAME}`;
 const jsonLd = JSON.stringify({
   "@context": "https://schema.org", "@type": "WebPage", name: title, description: page.description, url, inLanguage: "ko",
@@ -44,9 +44,9 @@ const nav = PUBLIC.nav;
       <nav class="pub-nav" aria-label={nav.label}>
         <a class="pub-logo" href="/">{SITE_NAME}</a>
         <ul>
-          <li><a href="/demo" aria-current={path === "/demo" ? "page" : undefined}>{nav.demo}</a></li>
-          <li><a href="/how" aria-current={path === "/how" ? "page" : undefined}>{nav.how}</a></li>
-          <li><a href="/verify" aria-current={path === "/verify" ? "page" : undefined}>{nav.verify}</a></li>
+          <li><a href={hrefOf("/demo")} aria-current={path === "/demo" ? "page" : undefined}>{nav.demo}</a></li>
+          <li><a href={hrefOf("/how")} aria-current={path === "/how" ? "page" : undefined}>{nav.how}</a></li>
+          <li><a href={hrefOf("/verify")} aria-current={path === "/verify" ? "page" : undefined}>{nav.verify}</a></li>
         </ul>
       </nav>
       <div class="pub-hero"><slot name="hero" /></div>

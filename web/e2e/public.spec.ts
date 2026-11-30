@@ -19,7 +19,7 @@ test("공개 페이지 네 개: 제목·검색 정보·CSP, 서비스 서버 호
   for (const path of PAGES) {
     await page.goto(path);
     await expect(page.locator("h1")).toBeVisible();
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${path === "/" ? "/$" : `${path}$`}`));
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${path === "/" ? "/$" : `${path}/$`}`));
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /Ideatrail/);
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
@@ -32,7 +32,7 @@ test("공개 페이지 네 개: 제목·검색 정보·CSP, 서비스 서버 호
 
 test("robots·sitemap·llms.txt", async ({ request }) => {
   expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /home");
-  expect(await (await request.get("/sitemap.xml")).text()).toContain("/verify</loc>");
+  expect(await (await request.get("/sitemap.xml")).text()).toContain("/verify/</loc>");
   expect(await (await request.get("/llms.txt")).text()).toMatch(/^# Ideatrail/);
 });
 
@@ -40,8 +40,8 @@ test("/ : 이 기기로 열기 · 예시 보기 · 증명 확인만 · 설치 �
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
   await expect(page.getByRole("link", { name: "이 기기로 열기" })).toHaveAttribute("href", "/home");
-  await expect(page.getByRole("link", { name: "예시 보기" })).toHaveAttribute("href", "/demo");
-  await expect(page.getByRole("link", { name: /증명 확인만 할래요/ })).toHaveAttribute("href", "/verify");
+  await expect(page.getByRole("link", { name: "예시 보기" })).toHaveAttribute("href", "/demo/");
+  await expect(page.getByRole("link", { name: /증명 확인만 할래요/ })).toHaveAttribute("href", "/verify/");
   await page.getByRole("button", { name: "복사" }).nth(1).click();
   await expect(page.getByRole("status")).toHaveText("복사했어요");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("/plugin install ideatrail@ideatrail");
