@@ -20,6 +20,7 @@ import { runCron } from "./cron";
 import { anchorRoutes, importAllowanceRoutes, repoHeadRoutes, storageLinkRoutes } from "./routes/anchors";
 import { accountRoutes, logoutHandlers } from "./routes/account";
 import { requireStepup } from "./auth/stepup";
+import { front } from "./http/front";
 
 export interface AppDeps {
   /** Rate limiter factory; tests inject a fake. */
@@ -77,7 +78,7 @@ function testRoutes(app: Hono<AppEnv>) {
 
 const app = createApp();
 export default {
-  fetch: app.fetch,
+  fetch: (req, env, ctx) => front(req, env, (r) => app.fetch(r, env, ctx)),
   scheduled(_controller, env, ctx) {
     ctx.waitUntil(
       runCron(env)
