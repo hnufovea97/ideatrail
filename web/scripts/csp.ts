@@ -17,8 +17,11 @@ export const EXPLORER_ORIGINS = ["https://blockstream.info", "https://mempool.sp
 /** Only the page that holds the open keys talks to GitHub (sec L5) and to the explorers. */
 const GITHUB_PAGES = ["/home", "/home/"];
 const HOME_CONNECT = [GITHUB_API, ...EXPLORER_ORIGINS];
+/** /verify (7.3) checks a block at the same two explorers; it has no keys and never talks to GitHub. */
+const VERIFY_PAGES = ["/verify", "/verify/"];
 
-export const connectExtraFor = (route: string): string[] => (GITHUB_PAGES.includes(route) ? HOME_CONNECT : []);
+export const connectExtraFor = (route: string): string[] =>
+  GITHUB_PAGES.includes(route) ? HOME_CONNECT : VERIFY_PAGES.includes(route) ? [...EXPLORER_ORIGINS] : [];
 
 const sha = (s: string) => `'sha256-${createHash("sha256").update(s, "utf8").digest("base64")}'`;
 const hashesOf = (html: string, re: RegExp) => [...new Set([...html.matchAll(re)].map((m) => sha(m[1])))];
@@ -48,7 +51,7 @@ const NO_STORE = ["/start", "/start/", "/connect", "/connect/", "/home", "/home/
  * `homeCsp` (with GitHub) replaces the shared policy on /home: `! Content-Security-Policy` detaches the one from `/*`
  * (two CSP headers would both apply, so GitHub would stay blocked).
  */
-export function headersFile(csp: string, homeCsp?: string): string {
+export function headersFile(csp: string, homeCsp?: string, verifyCsp?: string): string {
   const all = [
     "/*",
     `  Content-Security-Policy: ${csp} frame-ancestors 'none';`,
@@ -59,7 +62,8 @@ export function headersFile(csp: string, homeCsp?: string): string {
     "  Referrer-Policy: no-referrer",
   ].join("\n");
   const own = (p: string) => (homeCsp && GITHUB_PAGES.includes(p) ? [`  ! Content-Security-Policy`, `  Content-Security-Policy: ${homeCsp} frame-ancestors 'none';`] : []);
-  return [all, ...NO_STORE.map((p) => [p, ...own(p), "  Cache-Control: no-store"].join("\n"))].join("\n\n") + "\n";
+  const verify = verifyCsp ? VERIFY_PAGES.map((p) => [p, "  ! Content-Security-Policy", `  Content-Security-Policy: ${verifyCsp} frame-ancestors 'none';`].join("\n")) : [];
+  return [all, ...NO_STORE.map((p) => [p, ...own(p), "  Cache-Control: no-store"].join("\n")), ...verify].join("\n\n") + "\n";
 }
 
 function htmlFiles(dir: string): string[] {
@@ -85,7 +89,7 @@ function main() {
   }
   if (policies.length === 0) throw new Error("no pages built");
   // Deploy headers apply to every path: the union of all page hashes, plus what <meta> cannot carry; /home adds GitHub.
-  writeFileSync(join(dist, "_headers"), headersFile(unionFrom(policies, apiBase), unionFrom(policies, apiBase, HOME_CONNECT)));
+  writeFileSync(join(dist, "_headers"), headersFile(unionFrom(policies, apiBase), unionFrom(policies, apiBase, HOME_CONNECT), unionFrom(policies, apiBase, EXPLORER_ORIGINS)));
   console.log(`csp: ${policies.length} pages`);
 }
 

@@ -51,16 +51,25 @@ async function fingerprintOf(nonce: Uint8Array, many: boolean, content: Uint8Arr
  *   or the receipt does not hold.
  */
 export async function verifyBundle(bundle: unknown, content: Uint8Array | readonly BundleFile[], explorers?: Explorers): Promise<Verdict> {
+  return (await verifyBundleDetail(bundle, content, explorers)).verdict;
+}
+
+export interface VerifyDetail { verdict: Verdict; height: number | null; time: string | null }
+
+/** `verifyBundle` plus, only when ok, the block both explorers showed (height and its time) — what /verify prints. */
+export async function verifyBundleDetail(bundle: unknown, content: Uint8Array | readonly BundleFile[], explorers?: Explorers): Promise<VerifyDetail> {
+  const only = (verdict: Verdict): VerifyDetail => ({ verdict, height: null, time: null });
   const p = parse(bundle);
-  if (p === "locked") return "locked";
-  if (!p) return "bad";
+  if (p === "locked") return only("locked");
+  if (!p) return only("bad");
   try {
-    if ((await fingerprintOf(p.nonce, p.manifest, content)) !== p.commitment) return "mismatch";
-    if (p.receipt === null) return "pending";
+    if ((await fingerprintOf(p.nonce, p.manifest, content)) !== p.commitment) return only("mismatch");
+    if (p.receipt === null) return only("pending");
     // Without the explorers no block was looked at: anyone can build a receipt that only claims one, so never "ok".
-    if (!explorers) return claimOf(fromHex(p.commitment), p.receipt) ? "pending" : "bad";
+    if (!explorers) return only(claimOf(fromHex(p.commitment), p.receipt) ? "pending" : "bad");
     const c = await confirmAnchor(fromHex(p.commitment), p.receipt, explorers);
-    return { confirmed: "ok", checking: "pending", mismatch: "mismatch", invalid: "bad" }[c.state] as Verdict;
+    if (c.state === "confirmed") return { verdict: "ok", height: c.height, time: c.time };
+    return only({ checking: "pending", mismatch: "mismatch", invalid: "bad" }[c.state] as Verdict);
   } finally {
     p.nonce.fill(0);
   }

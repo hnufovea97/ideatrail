@@ -1,0 +1,46 @@
+---
+// 7.3 `/verify`: proof bundle + original (one file or a folder) → checked in this browser only (UX설계 ⑦).
+// The whole body is a proof area (DESIGN.md §7); the night band stays.
+import Public from "../layouts/Public.astro";
+import { PUBLIC } from "../lib/public-copy";
+const c = PUBLIC.verify;
+---
+<Public path="/verify">
+  <Fragment slot="hero">
+    <p class="eyebrow">{c.eyebrow}</p>
+    <h1>{c.title}</h1>
+    <p class="lead">{c.lead}</p>
+  </Fragment>
+
+  <section class="proof" aria-labelledby="verify-form-title">
+    <h2 id="verify-form-title" class="sr-only">{c.title}</h2>
+    <form id="verify-form" novalidate>
+      <div class="field">
+        <label for="bundle"><span>{c.bundleLabel}</span></label>
+        <span class="sub">{c.bundleHint}</span>
+        <input id="bundle" name="bundle" type="file" accept=".json,application/json">
+      </div>
+      <fieldset class="field">
+        <legend>{c.contentLabel}</legend>
+        <label class="choice"><input type="radio" name="kind" value="file" checked> {c.fileLabel}</label>
+        <label class="choice"><input type="radio" name="kind" value="folder"> {c.folderLabel}</label>
+        <input id="content-file" name="content-file" type="file" aria-label={c.fileLabel}>
+        <input id="content-folder" name="content-folder" type="file" webkitdirectory multiple hidden aria-label={c.folderLabel}>
+        <span class="sub" id="folder-hint" hidden>{c.folderHint}</span>
+      </fieldset>
+      <p class="actions"><button class="btn btn-primary" type="submit" data-checking={c.checking}>{c.check}</button></p>
+      <p class="sub" id="verify-need" role="alert"></p>
+    </form>
+    <div id="verify-result" class="result" role="status" aria-live="polite"></div>
+    <p class="sub">{c.blockNote}</p>
+    <details class="tech">
+      <summary>{c.otsTitle}</summary>
+      <p>{c.ots}</p>
+    </details>
+  </section>
+</Public>
+
+<script>
+  import { wireVerify } from "../lib/verify-wire";
+  wireVerify(document);
+</script>

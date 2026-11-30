@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { commit, fromHex, manifest, toHex } from "../commit";
 import { version } from "../home/fixtures";
 import type { VersionView } from "../model/read-model";
-import { exportBundle, exportName, verifyBundle } from "./bundle";
+import { exportBundle, exportName, verifyBundle, verifyBundleDetail } from "./bundle";
 import type { BlockInfo, Explorer } from "./explorers";
 
 const nonce = new Uint8Array(32).map((_, i) => i + 1);
@@ -46,6 +46,12 @@ describe("verifyBundle (pure: no server, no GitHub)", () => {
     const b = JSON.parse(JSON.stringify(exportBundle(v, nonce, false))); // as read back from the downloaded file
     expect(await verifyBundle(b, text, { a: chain(v), b: chain(v) })).toBe("ok");
     expect(await verifyBundle(b, text)).toBe("pending"); // offline: a receipt that only claims a block is never "ok"
+  });
+  it("the detail form also names the confirmed block (for /verify), and only when ok", async () => {
+    const v = await versionFor(text, { anchor: "confirmed", receipt: true });
+    const b = JSON.parse(JSON.stringify(exportBundle(v, nonce, false)));
+    expect(await verifyBundleDetail(b, text, { a: chain(v), b: chain(v) })).toEqual({ verdict: "ok", height: HEIGHT, time: new Date(1_764_000_000 * 1000).toISOString() });
+    expect(await verifyBundleDetail(b, utf8("다른 글"), { a: chain(v), b: chain(v) })).toEqual({ verdict: "mismatch", height: null, time: null });
   });
   it("one byte of the original changed → mismatch", async () => {
     const v = await versionFor(text, { anchor: "confirmed", receipt: true });
