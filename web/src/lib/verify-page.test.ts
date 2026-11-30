@@ -41,3 +41,12 @@ describe("/verify 화면 계산", () => {
     expect((await checkProof(sealed, text, { a: never, b: never })).verdict).toBe("locked");
   });
 });
+
+describe("/verify 크기 상한 (보안 검토 MEDIUM)", () => {
+  it("기록 한 건의 상한(100MB)보다 크면 읽기 전에 멈춰요", async () => {
+    const { MAX_ORIGINAL_BYTES, tooLarge } = await import("./verify-page");
+    expect(MAX_ORIGINAL_BYTES).toBe(100 * 1024 * 1024);
+    expect(tooLarge([{ size: MAX_ORIGINAL_BYTES }])).toBe(false);
+    expect(tooLarge([{ size: MAX_ORIGINAL_BYTES }, { size: 1 }])).toBe(true);
+  });
+});

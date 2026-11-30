@@ -17,15 +17,15 @@ const c = PUBLIC.verify;
     <form id="verify-form" novalidate>
       <div class="field">
         <label for="bundle"><span>{c.bundleLabel}</span></label>
-        <span class="sub">{c.bundleHint}</span>
-        <input id="bundle" name="bundle" type="file" accept=".json,application/json">
+        <span class="sub" id="bundle-hint">{c.bundleHint}</span>
+        <input id="bundle" aria-describedby="bundle-hint" name="bundle" type="file" accept=".json,application/json">
       </div>
       <fieldset class="field">
         <legend>{c.contentLabel}</legend>
         <label class="choice"><input type="radio" name="kind" value="file" checked> {c.fileLabel}</label>
         <label class="choice"><input type="radio" name="kind" value="folder"> {c.folderLabel}</label>
         <input id="content-file" name="content-file" type="file" aria-label={c.fileLabel}>
-        <input id="content-folder" name="content-folder" type="file" webkitdirectory multiple hidden aria-label={c.folderLabel}>
+        <input id="content-folder" name="content-folder" type="file" webkitdirectory multiple hidden aria-label={c.folderLabel} aria-describedby="folder-hint">
         <span class="sub" id="folder-hint" hidden>{c.folderHint}</span>
       </fieldset>
       <p class="actions"><button class="btn btn-primary" type="submit" data-checking={c.checking}>{c.check}</button></p>

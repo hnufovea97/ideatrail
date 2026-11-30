@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PUBLIC, verifyLine } from "./public-copy";
 
 const allStrings = (v: unknown): string[] =>
-  typeof v === "string" ? [v] : typeof v === "function" ? [String((v as (...a: unknown[]) => string)(7, "2026-11-29"))] : v && typeof v === "object" ? Object.values(v).flatMap(allStrings) : [];
+  typeof v === "string" ? [v] : typeof v === "function" ? [String((v as (s: string) => string)("2026-11-29T09:00:00Z"))] : v && typeof v === "object" ? Object.values(v).flatMap(allStrings) : [];
 
 // The one exception (CLAUDE.md rule 8): the folded technical line on /how names the chain.
 const { tech, ...howRest } = PUBLIC.how;

@@ -19,3 +19,10 @@ describe("공개 페이지 금지어 검사 (7.2)", () => {
     expect(bannedIn("/", how)).toEqual(["비트코인", "코인"]);
   });
 });
+
+describe("속성 글자도 봐요 (코드 검토 LOW)", () => {
+  it("aria-label·title·alt·meta content", () => {
+    expect(bannedIn("/", '<button aria-label="우리 버튼"></button>')).toEqual(["우리"]);
+    expect(bannedIn("/", '<meta name="description" content="점수 보기">')).toEqual(["점수"]);
+  });
+});

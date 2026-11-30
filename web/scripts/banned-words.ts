@@ -8,8 +8,13 @@ const BANNED = /비트코인|코인|점수|등급|우리|저희|당신/g;
 const TECH = /<details class="tech">[\s\S]*?<\/details>/;
 const PAGES: Record<string, string> = { "/": "index.html", "/demo": "demo/index.html", "/how": "how/index.html", "/verify": "verify/index.html" };
 
+const ATTRS = /\b(?:aria-label|title|alt|content)="([^"]*)"/g;
+
+/** Text a person sees or hears: element text plus aria-label/title/alt and <meta content>. JSON-LD is in a script; its
+ *  strings come from site.ts (covered by site.test). The /demo dashboard renders on the client (covered by copy.test). */
 export function visibleText(html: string): string {
-  return html.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const attrs = [...html.matchAll(ATTRS)].map((m) => m[1]).join(" ");
+  return `${attrs} ${html}`.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
 
 /** Banned words found on `path`, in order, each word once. */

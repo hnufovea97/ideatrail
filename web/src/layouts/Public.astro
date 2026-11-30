@@ -13,7 +13,7 @@ const title = path === "/" ? `${SITE_NAME} · ${page.title}` : `${page.title} ·
 const jsonLd = JSON.stringify({
   "@context": "https://schema.org", "@type": "WebPage", name: title, description: page.description, url, inLanguage: "ko",
   isPartOf: { "@type": "WebSite", name: SITE_NAME, url: absolute(SITE, "/") },
-});
+}).replace(/</g, "\\u003c"); // never closes the <script> it sits in
 const nav = PUBLIC.nav;
 ---
 <!doctype html>

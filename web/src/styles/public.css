@@ -18,10 +18,10 @@ body.pub { margin: 0; background: var(--bg); color: var(--text-body); font-famil
 .pub-hero { max-width: 1080px; margin: 0 auto; padding: var(--space-6) 16px var(--space-7); }
 .pub-hero:empty { display: none; }
 .eyebrow { color: var(--night-accent); font-size: var(--size-sub); font-weight: var(--weight-ui); margin: 0 0 var(--space-3); }
-.pub-hero h1 { color: var(--on-night); font-size: var(--size-h1); font-weight: var(--weight-heading); letter-spacing: var(--tracking-heading); line-height: var(--leading-tight); margin: 0 0 var(--space-3); max-width: 680px; }
-.pub-hero h1.display { font-size: 32px; }
+.pub-hero h1 { color: var(--on-night); font-size: var(--size-h1-phone); font-weight: var(--weight-heading); letter-spacing: var(--tracking-heading); line-height: var(--leading-tight); margin: 0 0 var(--space-3); max-width: 680px; }
+.pub-hero h1.display { font-size: var(--size-display-phone); }
 .pub-hero .lead { color: var(--on-night-sub); font-size: var(--size-lead); font-weight: var(--weight-light); max-width: 620px; margin: 0 0 var(--space-5); }
-@media (min-width: 768px) { .pub-hero h1 { font-size: 34px; } .pub-hero h1.display { font-size: var(--size-display); } }
+@media (min-width: 768px) { .pub-hero h1 { font-size: var(--size-h1); } .pub-hero h1.display { font-size: var(--size-display); } }
 
 /* actions: one filled pill per view */
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
@@ -34,9 +34,9 @@ body.pub { margin: 0; background: var(--bg); color: var(--text-body); font-famil
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:active { transform: none; } }
 
 /* body */
-.pub-main { max-width: 1080px; margin: 0 auto; padding: var(--space-6) 16px var(--space-7); display: grid; gap: var(--space-6); }
+.pub-main { max-width: 1080px; margin: 0 auto; padding: var(--space-6) 16px var(--space-7); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
 .pub-main:focus { outline: none; }
-.pub-main h2 { color: var(--text); font-size: var(--size-h2); font-weight: var(--weight-heading); letter-spacing: var(--tracking-heading); line-height: var(--leading-tight); margin: 0 0 var(--space-3); }
+.pub-main h2 { color: var(--text); font-size: var(--size-h2); font-weight: var(--weight-heading); letter-spacing: var(--tracking-heading); line-height: 1.35; margin: 0 0 var(--space-3); }
 .pub-main p { margin: 0 0 var(--space-3); max-width: 680px; }
 .sub { color: var(--text-sub); font-size: var(--size-sub); }
 .tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }

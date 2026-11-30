@@ -1,7 +1,7 @@
 // DOM wiring for /verify. The checking itself is verify-page.ts (tested); this only reads the chosen files and prints.
 import { browserExplorers } from "./proof/explorers";
 import { PUBLIC } from "./public-copy";
-import { checkProof, folderFiles } from "./verify-page";
+import { MAX_PROOF_BYTES, checkProof, folderFiles, tooLarge } from "./verify-page";
 
 const c = PUBLIC.verify;
 
@@ -35,13 +35,23 @@ export function wireVerify(doc: Document): void {
       need.textContent = c.needBoth;
       return;
     }
+    if (tooLarge(chosen) || proofFile.size > MAX_PROOF_BYTES) {
+      need.textContent = proofFile.size > MAX_PROOF_BYTES ? c.notJson : c.tooLarge;
+      return;
+    }
     need.textContent = "";
+    out.className = "result";
+    out.replaceChildren();
     button.disabled = true;
     button.textContent = button.dataset.checking ?? label;
     try {
       const content = many ? await folderFiles(chosen) : new Uint8Array(await chosen[0].arrayBuffer());
       const r = await checkProof(await proofFile.text(), content, browserExplorers((u, init) => fetch(u, init)));
       show(doc, out, r.verdict, r.title, r.body, r.time);
+    } catch {
+      out.className = "result bad";
+      out.replaceChildren();
+      need.textContent = c.readFailed; // unreadable or vanished file, or out of memory
     } finally {
       button.disabled = false;
       button.textContent = label;

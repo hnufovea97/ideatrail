@@ -21,7 +21,7 @@
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --weight-light: 350; --weight-body: 400; --weight-ui: 500; --weight-heading: 500; --weight-strong: 600;
-  --size-display: 40px; --size-h1: 30px; --size-h2: 22px; --size-lead: 18px; --size-body: 16px; --size-sub: 14px; --size-small: 12px;
+  --size-display: 40px; --size-display-phone: 32px; --size-h1: 30px; --size-h1-phone: 26px; --size-h2: 22px; --size-lead: 18px; --size-body: 16px; --size-sub: 14px; --size-small: 12px;
   --leading-tight: 1.3; --leading-body: 1.65; --tracking-heading: -0.2px;
 
   /* space (4px grid) */
