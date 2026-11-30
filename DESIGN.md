@@ -51,6 +51,7 @@
 - **Pretendard Variable**(SIL OFL, 직접 호스팅 — CSP `font-src 'self'`). 없으면 Apple SD Gothic Neo → 맑은 고딕 → Noto Sans KR → 시스템 글꼴.
 - 고정폭: `ui-monospace, SFMono-Regular, Menlo, Consolas` — 지문·날짜 비교에만.
 - 숫자·날짜는 `font-variant-numeric: tabular-nums`. 한글 줄바꿈은 `word-break: keep-all`.
+- 아래 크기는 px로 적었지만 토큰은 **rem**(16px = 1rem)이에요. 브라우저 설정에서 글꼴을 키우면 글자도 같이 커져야 해요.
 
 | 단계 | 크기 | 굵기 기본 → 증명 | 행간 | 쓰는 곳 |
 |---|---|---|---|---|

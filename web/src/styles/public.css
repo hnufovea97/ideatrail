@@ -11,7 +11,7 @@ body.pub { margin: 0; background: var(--bg); color: var(--text-body); font-famil
 .pub-top { background: var(--night); color: var(--on-night); }
 .pub-nav { max-width: 1080px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
 .pub-nav ul { list-style: none; display: flex; gap: 4px 16px; margin: 0; padding: 0; flex-wrap: wrap; }
-.pub-nav a { color: var(--on-night-sub); text-decoration: none; font-size: var(--size-sub); display: inline-block; padding: 10px 0; }
+.pub-nav a { color: var(--on-night-sub); text-decoration: none; font-size: var(--size-sub); display: inline-flex; align-items: center; min-height: 44px; }
 .pub-nav a[aria-current="page"], .pub-nav a:hover { color: var(--on-night); text-decoration: underline; text-underline-offset: 4px; }
 .pub-nav .pub-logo { color: var(--on-night); font-weight: var(--weight-strong); font-size: var(--size-body); }
 .pub-top :focus-visible { outline-color: var(--night-accent); }
@@ -25,12 +25,15 @@ body.pub { margin: 0; background: var(--bg); color: var(--text-body); font-famil
 
 /* actions: one filled pill per view */
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 22px; border: 0; border-radius: var(--radius-button); font: inherit; font-size: 15px; font-weight: var(--weight-strong); text-decoration: none; cursor: pointer; transition: transform var(--dur-quick) var(--ease); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 22px; border: 0; border-radius: var(--radius-button); font: inherit; font-size: var(--size-ui); font-weight: var(--weight-strong); text-decoration: none; cursor: pointer; transition: transform var(--dur-quick) var(--ease); }
 .btn:active { transform: scale(0.98); }
 .pub a.btn-primary, .btn-primary { background: var(--primary); color: var(--on-primary); }
 .pub a.btn-night, .btn-night { background: var(--night-pill); color: var(--on-night); }
 .pub a.btn-soft, .btn-soft { background: var(--tint); color: var(--text); }
-.pub-top a.quiet { color: var(--on-night-sub); font-size: var(--size-sub); padding: 10px 0; }
+.pub-top a.quiet { color: var(--on-night-sub); font-size: var(--size-sub); display: inline-flex; align-items: center; min-height: 44px; }
+/* every text link that stands alone is a 44px target (DESIGN.md §8) */
+.actions > a:not(.btn), .pub-foot a { display: inline-flex; align-items: center; min-height: 44px; }
+.skip:focus { padding: 12px 16px; }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:active { transform: none; } }
 
 /* body */
@@ -48,7 +51,7 @@ body.pub { margin: 0; background: var(--bg); color: var(--text-body); font-famil
 .install { background: var(--card); border-radius: var(--radius-card); padding: var(--space-4); box-shadow: inset 0 0 0 1px var(--line); }
 .install ol { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-2); }
 .install li { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
-.install code { flex: 1 1 260px; font-family: var(--font-mono); font-size: 14px; background: var(--tint); color: var(--text); border-radius: var(--radius-small); padding: 10px 12px; overflow-wrap: anywhere; }
+.install code { flex: 1 1 260px; font-family: var(--font-mono); font-size: var(--size-sub); background: var(--tint); color: var(--text); border-radius: var(--radius-small); padding: 10px 12px; overflow-wrap: anywhere; }
 .install .btn { min-height: 44px; padding: 8px 16px; font-size: var(--size-sub); }
 .copy-status { min-height: 1.5em; margin: var(--space-2) 0 0; color: var(--text-sub); font-size: var(--size-sub); }
 
@@ -104,12 +107,11 @@ fieldset.field legend { color: var(--text); font-weight: var(--weight-strong); p
 .table-wrap { overflow-x: auto; }
 
 .pub-foot { max-width: 1080px; margin: 0 auto; padding: var(--space-5) 16px var(--space-7); display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); color: var(--text-sub); font-size: var(--size-sub); border-top: 1px solid var(--line); }
-.pub-foot a { display: inline-block; padding: 10px 0; }
-.pub-foot span { padding: 10px 0; }
+.pub-foot span { display: inline-flex; align-items: center; min-height: 44px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* /demo: the dashboard parts inside a public page (dashboard.css scopes some rules to main.dash) */
 .pub .btn { width: auto; margin: 0; }
 .demo-banner { justify-self: start; margin: 0; background: var(--wait-bg); color: var(--wait); border-radius: var(--radius-badge); padding: 6px 14px; font-size: var(--size-sub); font-weight: var(--weight-ui); }
-.demo-dash { font-variant-numeric: tabular-nums; color: var(--text-body); background: var(--card); border-radius: var(--radius-card); padding: var(--space-4); box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.demo-dash { font-variant-numeric: tabular-nums; color: var(--text-body); background: var(--card); border-radius: var(--radius-card); padding: var(--space-4); box-shadow: inset 0 0 0 1px var(--line); min-width: 0; min-height: 35rem; } /* room for the example before it renders: no layout shift (CLS) */
 .demo-dash h2, .demo-dash h3 { color: var(--text); font-weight: var(--weight-heading); }
