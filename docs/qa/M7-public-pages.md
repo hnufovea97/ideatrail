@@ -30,7 +30,7 @@
 
 ## 고치지 않고 남긴 것 (결정 필요)
 
-- **http로 열려요, HSTS 없음:** `http://…workers.dev/` 가 https로 넘기지 않고 그대로 열려요(가입·홈 포함). 지문·얼굴 확인은 https에서만 되므로 가입은 실패하지만, 중간자가 http 화면을 바꿔 보여 줄 수는 있어요. 공개 페이지 일이 아니라 배포 설정 일이라 남겼어요 — 제안: `_headers`에 `Strict-Transport-Security`, Worker 앞단에서 http → https 넘김(정식 도메인 옮길 때 함께).
+- ~~http로 열려요, HSTS 없음~~ → **고침 (`c6804fc`, 운영 버전 `60eaf60c`):** 운영에서는 Worker가 먼저 받아 http를 https로 308 넘기고, 모든 https 응답에 `Strict-Transport-Security: max-age=31536000`. 페이지의 `_headers`(CSP·frame-ancestors·no-store 등)는 ASSETS 바인딩을 거쳐도 그대로 붙는 걸 운영 curl로 확인. 대가: 정적 파일 요청도 Worker 호출로 세어져요.
 - Safari 엔진에서 **Playwright 스크린샷이 넣는 스타일**이 CSP에 막혀 경고가 찍혀요. 스크린샷 없이 같은 흐름을 돌리면 0이라 페이지 문제는 아니에요.
 - `/demo` 안의 대시보드 부품은 아직 예전 디자인(A) 부품이에요 — 증명 여정도 `.proof`가 아니에요. 대시보드를 새 토큰으로 옮길 때 함께.
 - Firefox는 지원 목록에 없고 설치돼 있지 않아 보지 않았어요. 삼성 인터넷·Edge(Windows)는 실기기 확인이 필요해요.
