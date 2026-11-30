@@ -1,0 +1,49 @@
+---
+// 7.2 `/how`: why Ideatrail cannot read the content (UX설계 ⑥-2). The chain is named only in the folded technical lines.
+import Public from "../layouts/Public.astro";
+import { PUBLIC } from "../lib/public-copy";
+const c = PUBLIC.how;
+---
+<Public path="/how">
+  <Fragment slot="hero">
+    <p class="eyebrow">{c.eyebrow}</p>
+    <h1>{c.title}</h1>
+    <p class="lead">{c.lead}</p>
+  </Fragment>
+
+  <section aria-labelledby="map-title">
+    <h2 id="map-title">{c.mapTitle}</h2>
+    <ul class="map3">
+      {c.map.map((m, i) => (
+        <li class={i === 2 ? "server" : undefined}><span class="where">{m.where}</span><span class="what">{m.what}</span><span class="note">{m.note}</span></li>
+      ))}
+    </ul>
+  </section>
+
+  <div class="lists">
+    <section aria-labelledby="see-title">
+      <h2 id="see-title">{c.seeTitle}</h2>
+      <ul>{c.see.map((s) => <li>{s}</li>)}</ul>
+      <p class="sub">{c.seeNote}</p>
+    </section>
+    <section aria-labelledby="notsee-title">
+      <h2 id="notsee-title">{c.notSeeTitle}</h2>
+      <ul>{c.notSee.map((s) => <li>{s}</li>)}</ul>
+    </section>
+  </div>
+
+  <section aria-labelledby="cant-title">
+    <h2 id="cant-title">{c.cantTitle}</h2>
+    <ul class="tiles">{c.cant.map((s) => <li class="tile"><span>{s}</span></li>)}</ul>
+  </section>
+
+  <div class="actions">
+    <a class="btn btn-primary" href="/">{c.start}</a>
+    <a href="https://github.com/hnufovea97/ideatrail">{c.code}</a>
+  </div>
+
+  <details class="tech">
+    <summary>{c.tech.summary}</summary>
+    {c.tech.lines.map((l) => <p>{l}</p>)}
+  </details>
+</Public>

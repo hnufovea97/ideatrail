@@ -1,0 +1,57 @@
+---
+// 7.1 `/demo`: the dashboard over example data + "지문이 뭔가요?" (values computed now, at build time) + install lines.
+// Style order matters: the dashboard's own sheets first, then the public tokens, so the example wears the new tone.
+import "../styles/global.css";
+import "../styles/dashboard.css";
+import Public from "../layouts/Public.astro";
+import DemoApp from "../components/demo/DemoApp";
+import { fingerprintRows } from "../lib/demo/fingerprint-table";
+import { INSTALL_LINES, PUBLIC } from "../lib/public-copy";
+const c = PUBLIC.demo;
+const h = PUBLIC.home;
+const rows = await fingerprintRows();
+---
+<Public path="/demo">
+  <Fragment slot="hero">
+    <p class="eyebrow">{c.eyebrow}</p>
+    <h1>{c.title}</h1>
+    <p class="lead">{c.lead}</p>
+  </Fragment>
+
+  <p class="demo-banner" role="note">{c.banner}</p>
+  <div class="demo-dash">
+    <DemoApp client:only="preact" />
+  </div>
+
+  <section class="proof" aria-labelledby="fp-title">
+    <h2 id="fp-title">{c.fpTitle}</h2>
+    <p>{c.fpLead}</p>
+    <div class="table-wrap">
+      <table class="fp-table">
+        <thead><tr><th scope="col">{c.cols.case}</th><th scope="col">{c.cols.input}</th><th scope="col">{c.cols.seed}</th><th scope="col">{c.cols.fp}</th></tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr><th scope="row">{r.label}</th><td>{r.input}</td><td class="fp">{r.nonceHex ? c.seedShort(r.nonceHex) : c.noSeed}</td><td class="fp" data-full={r.full}>{r.shown}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="sub">{c.seedNote}</p>
+  </section>
+
+  <section class="install" aria-labelledby="install-title">
+    <h2 id="install-title">{c.installTitle}</h2>
+    <p>{h.installLead}</p>
+    <ol>
+      {INSTALL_LINES.map((line, i) => (
+        <li><code id={`install-${i}`}>{line}</code><button type="button" class="btn btn-soft" data-copy={`install-${i}`}>{h.copy}</button></li>
+      ))}
+    </ol>
+    <p class="copy-status" role="status" data-copied={h.copied} data-failed={h.copyFailed}></p>
+  </section>
+</Public>
+
+<script>
+  import { wireCopyButtons } from "../lib/copy-buttons";
+  wireCopyButtons(document);
+</script>

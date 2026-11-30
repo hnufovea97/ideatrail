@@ -43,9 +43,19 @@ describe("CSP for built pages", () => {
     expect(GITHUB_API).toBe(MIRROR_GITHUB_API);
     expect(EXPLORER_ORIGINS).toEqual(APP_EXPLORERS);
     for (const route of ["/home", "/home/"]) expect(connectExtraFor(route)).toEqual([GITHUB_API, "https://blockstream.info", "https://mempool.space"]);
-    for (const route of ["/start", "/connect", "/"]) expect(connectExtraFor(route)).toEqual([]);
+    for (const route of ["/start", "/connect", "/", "/how", "/demo"]) expect(connectExtraFor(route)).toEqual([]);
     expect(policyFor(html, "http://localhost:8787", connectExtraFor("/home"))).toContain(
       "connect-src 'self' http://localhost:8787 https://api.github.com https://blockstream.info https://mempool.space;");
+  });
+  it("/verify reaches the two block explorers only — never GitHub (7.3, spec §3.1.10)", () => {
+    for (const route of ["/verify", "/verify/"]) expect(connectExtraFor(route)).toEqual(["https://blockstream.info", "https://mempool.space"]);
+    const h = headersFile("connect-src 'self';", "connect-src 'self' https://api.github.com;", "connect-src 'self' https://blockstream.info;");
+    const block = (path: string) => h.split("\n\n").find((b) => b.split("\n")[0] === path) ?? "";
+    for (const p of ["/verify", "/verify/"]) {
+      expect(block(p)).toContain("  ! Content-Security-Policy");
+      expect(block(p)).toContain("  Content-Security-Policy: connect-src 'self' https://blockstream.info; frame-ancestors 'none';");
+      expect(block(p)).not.toContain("api.github.com");
+    }
   });
   it("deploy headers: every path without GitHub; /home replaces the policy with its own that allows it", () => {
     const h = headersFile("connect-src 'self';", "connect-src 'self' https://api.github.com;");
