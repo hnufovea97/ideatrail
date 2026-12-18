@@ -161,6 +161,14 @@ export function OpenShell({ api, vault, signal, onLock, onVault, onGone }: Props
       {pending.length > 0 && view !== "approvals" ? (
         <p class="banner" role="status">{COPY.manage.banner(pending.length)} <button type="button" class="link" onClick={() => { setView("approvals"); loadApprovals(); }}>{COPY.manage.bannerAction}</button></p>
       ) : null}
+      {view === "home" && loaded && engine && !githubLinked && !check.data ? ( // 2026-12-18: the check card waits a day, so a new account had no way in
+        <section class="banner" aria-label={COPY.github.title}>
+          <p>{COPY.github.banner}</p>
+          {link.phase === "waiting" ? null : <button type="button" onClick={() => void link.start()}>{COPY.github.bannerAction}</button>}
+          <p class="small" role="status">{link.phase === "waiting" ? COPY.github.waiting : ""}</p>
+          <p class="error" role="alert">{link.error ?? ""}</p>
+        </section>
+      ) : null}
       {loaded?.mirror === "failed" ? <p class="small">{COPY.dash.mirrorFailed}</p> : null}
       {view === "approvals" ? <Approvals api={api} vault={vault} signal={signal} items={pending} onDecided={loadApprovals} onBack={() => setView("home")} /> : null}
       {view === "settings" && !loaded ? <p class="small">{COPY.home.loading}</p> : null}
