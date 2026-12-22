@@ -344,7 +344,9 @@ func (e *Engine) inboxRound(ctx context.Context) int {
 				defer e.connecting.Store(false)
 				cctx, cancel := context.WithTimeout(e.ctxBase(), 16*time.Minute)
 				defer cancel()
-				_ = repo.Connect(cctx, e.Repo)
+				if err := repo.Connect(cctx, e.Repo); err != nil {
+					record.Journal(e.StateDir, "github_connect_failed: "+err.Error()) // these errors carry a status or a fixed text, never a token or body
+				}
 				_, _ = repo.PushOutbox(cctx, e.Repo) // the token may be saved even if the link upload failed
 			}) {
 				e.connecting.Store(false)

@@ -63,7 +63,7 @@ func EnsureRepo(ctx context.Context, c *Client) (Repo, error) {
 				return Repo{FullName: r.FullName, ID: r.ID, DefaultBranch: branchOr(r.DefaultBranch)}, nil
 			}
 			continue // public, foreign or read-only: never write there
-		case errors.As(err, &ge) && ge.Status == 404:
+		case errors.As(err, &ge) && (ge.Status == 404 || ge.Status == 301): // 301: a renamed repo left this name free
 			return create(ctx, c, me.Login, name)
 		default:
 			return Repo{}, err

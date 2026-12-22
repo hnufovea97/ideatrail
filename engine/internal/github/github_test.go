@@ -38,6 +38,16 @@ func TestEnsureRepoNeverUsesPublicOrForeignRepo(t *testing.T) {
 	}
 }
 
+func TestEnsureRepoCreatesNewWhenOldNameRedirects(t *testing.T) {
+	f := githubtest.New(t)
+	f.AddRepo("ideatrail-proofs-old-test", true, "steven")
+	f.Renamed = map[string]bool{"steven/ideatrail-proofs": true}
+	r, err := EnsureRepo(context.Background(), NewClient(f.URL, "t"))
+	if err != nil || r.FullName != "steven/ideatrail-proofs" {
+		t.Fatalf("got %+v, %v", r, err)
+	}
+}
+
 func TestEnsureRepoNotInstalledAndNoBodyInErrors(t *testing.T) {
 	f := githubtest.New(t)
 	f.CreateErr = 403

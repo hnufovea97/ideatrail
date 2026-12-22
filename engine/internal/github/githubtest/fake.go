@@ -25,7 +25,8 @@ type Fake struct {
 	commits       map[string][2]string         // commit sha → {tree, parent}
 	refs          map[string]string            // full_name → head commit
 	CreateErr     int
-	BeforePatch   func() // hook to simulate a concurrent push
+	Renamed       map[string]bool // old full_name of a renamed repo → GitHub answers 301 until the name is reused
+	BeforePatch   func()          // hook to simulate a concurrent push
 	RateLimitLeft int
 	calls         []string
 }
@@ -125,6 +126,10 @@ func (f *Fake) repoAPI(r *http.Request, rest string, in map[string]any, reply fu
 	}
 	full := parts[0] + "/" + parts[1]
 	repo, ok := f.Repos[full]
+	if !ok && f.Renamed[full] {
+		reply(301, map[string]string{"message": "Moved Permanently"})
+		return
+	}
 	if !ok {
 		reply(404, map[string]string{"message": "Not Found"})
 		return
