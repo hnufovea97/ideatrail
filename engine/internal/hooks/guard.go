@@ -200,12 +200,11 @@ func (g guard) reachesForm(n string) bool {
 		if g.cwd != "" && g.cwd != g.home && g.leadsIn(g.cwd+"/"+w) {
 			return true
 		}
-		if strings.HasPrefix(w, "$") { // H=~ and then $H/...: the variable may hold the home folder
-			_, w, _ = strings.Cut(w, "/")
-		}
+		variable := leadingVarRe.FindString(w) // H=~ and then $H/...: it may hold the home folder
+		w = strings.TrimLeft(strings.TrimPrefix(w, variable), "/")
 		if atHome && w != "" && g.leadsIn(g.home+"/"+w) {
 			// a bare word such as "library" is a folder only where the command opens or sweeps it
-			if strings.ContainsAny(w, "/*?[{") || opensWord(n, w) || sweepRe.MatchString(n) {
+			if variable != "" || strings.ContainsAny(w, "/*?[{") || opensWord(n, w) || sweepRe.MatchString(n) {
 				return true
 			}
 		}
@@ -213,9 +212,11 @@ func (g guard) reachesForm(n string) bool {
 	return false
 }
 
+var leadingVarRe = regexp.MustCompile(`^\$(\{[^}]*\}|\w+)`)
+
 // opensWord: the command changes into this very word.
 func opensWord(n, w string) bool {
-	return regexp.MustCompile(`(^|[\s;&|(])(cd|pushd|chdir)(\s+-\S*)*\s+` + regexp.QuoteMeta(w)).MatchString(n)
+	return regexp.MustCompile(`(^|[^\w-])(cd|pushd|chdir)(\s+-\S*)*\s+` + regexp.QuoteMeta(w)).MatchString(n)
 }
 
 // opensParent: a folder right above an engine folder is named as the end of a path, or the next

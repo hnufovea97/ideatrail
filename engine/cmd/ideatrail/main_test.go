@@ -54,6 +54,7 @@ func TestSessionStartNamesTheSyncedFolder(t *testing.T) {
 	t.Setenv("HOME", h)
 	t.Setenv("USERPROFILE", h)
 	t.Setenv("LOCALAPPDATA", filepath.Join(h, "AppData", "Local"))
+	t.Setenv("XDG_CONFIG_HOME", "") // Linux: the engine folder must follow the fake home
 	marker := filepath.Join(h, ".stfolder")
 	if err := os.Mkdir(marker, 0o700); err != nil {
 		t.Fatal(err)

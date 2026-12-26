@@ -90,7 +90,7 @@ func TestSuggestFoldersCapsSiblingsExamined(t *testing.T) {
 	old := maxSiblingsExamined
 	maxSiblingsExamined = 3
 	t.Cleanup(func() { maxSiblingsExamined = old })
-	if got := SuggestFolders(project, filepath.Join(home, "engine"), home, 4); len(got) > 2 {
-		t.Fatalf("got %v, want at most the 2 siblings within the first 3 entries", got)
+	if got := SuggestFolders(project, filepath.Join(home, "engine"), home, 4); len(got) > 3 { // directory order is not fixed: the project itself may not be among the 3
+		t.Fatalf("got %v, want at most the 3 entries examined", got)
 	}
 }
