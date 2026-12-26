@@ -149,19 +149,28 @@ func (g guard) named(n string) bool {
 // joinedRe: the folder given to a script in parts, as in join("Application Support", "IdeaTrail").
 var joinedRe = regexp.MustCompile(`application support[\s,/+]+ideatrail`)
 
-var stepUpRe = regexp.MustCompile(`(^|[\s/=(<>{,;&|:])\.\.([\s/;&|)<>},]|$)`)
+// spacedGlobRe: a wildcard after the space in the folder's name, which the word split would cut in two.
+var spacedGlobRe = regexp.MustCompile(`/application [^\s/]*[*?\[{]`)
+
+var stepUpRe = regexp.MustCompile(`(^|[^.])\.\.([^.\w]|$)`)
 
 // sweepRe: commands that read a whole folder tree (or could: an interpreter).
 var sweepRe = regexp.MustCompile(`(^|[\s;&|(/])(find|rg|fd|tree|tar|zip|rsync|ditto|du|python3?|node|perl|ruby)(\s|$)|\s-[a-z]{0,4}r[a-z]{0,4}(\s|$)|\s--recursive|(^|[\s;&|(/])cp\s+-[a-z]*a`)
 
-// reaches reads the text twice: a backslash is a separator on Windows, and a shell drops it.
+// reaches reads the text three ways: as written (a backslash is a separator on Windows), with
+// continued lines joined, and with the backslashes a shell drops removed.
 func (g guard) reaches(v string) bool {
-	v = strings.NewReplacer("\\\r\n", "", "\\\n", "").Replace(v) // a line continued with a backslash is one line
-	return g.reachesForm(normalize(v, g.rawHome)) || g.reachesForm(normalize(strings.ReplaceAll(v, `\`, ""), g.rawHome))
+	joined := strings.NewReplacer("\\\r\n", "", "\\\n", "").Replace(v)
+	for _, form := range []string{v, joined, strings.ReplaceAll(joined, `\`, "")} {
+		if g.reachesForm(normalize(form, g.rawHome)) {
+			return true
+		}
+	}
+	return false
 }
 
 func (g guard) reachesForm(n string) bool {
-	if g.named(n) || g.opensParent(n) {
+	if g.named(n) || g.opensParent(n) || spacedGlobRe.MatchString(n) {
 		return true
 	}
 	if stepUpRe.MatchString(n) { // cd into a neighbouring folder, then ".."
@@ -174,8 +183,8 @@ func (g guard) reachesForm(n string) bool {
 	words := strings.FieldsFunc(n, func(r rune) bool { return strings.ContainsRune(" \t\r\n;&|()=<>,", r) })
 	atHome := g.cwd != "" && g.cwd == g.home
 	for _, w := range words {
-		if g.home != "" && trimSlash(w) == g.home {
-			if sweepRe.MatchString(n) || g.homeInVariable(n) {
+		if g.home != "" && path.Clean(w) == g.home {
+			if sweepRe.MatchString(n) {
 				return true
 			}
 			atHome = true // cd ~: later relative words start here
@@ -191,9 +200,12 @@ func (g guard) reachesForm(n string) bool {
 		if g.cwd != "" && g.cwd != g.home && g.leadsIn(g.cwd+"/"+w) {
 			return true
 		}
-		if atHome && g.leadsIn(g.home+"/"+w) {
+		if strings.HasPrefix(w, "$") { // H=~ and then $H/...: the variable may hold the home folder
+			_, w, _ = strings.Cut(w, "/")
+		}
+		if atHome && w != "" && g.leadsIn(g.home+"/"+w) {
 			// a bare word such as "library" is a folder only where the command opens or sweeps it
-			if strings.ContainsAny(w, "/*?[{") || strings.Contains(n, "cd "+w) || strings.Contains(n, "pushd "+w) || strings.Contains(n, "chdir "+w) || sweepRe.MatchString(n) {
+			if strings.ContainsAny(w, "/*?[{") || opensWord(n, w) || sweepRe.MatchString(n) {
 				return true
 			}
 		}
@@ -201,15 +213,9 @@ func (g guard) reachesForm(n string) bool {
 	return false
 }
 
-// homeInVariable: H=~ hides where a later $H/... leads.
-func (g guard) homeInVariable(n string) bool {
-	for _, stmt := range strings.FieldsFunc(n, func(r rune) bool { return strings.ContainsRune(" \t\r\n;&|()", r) }) {
-		name, value, ok := strings.Cut(stmt, "=")
-		if ok && trimSlash(value) == g.home && !strings.HasPrefix(name, "-") {
-			return true
-		}
-	}
-	return false
+// opensWord: the command changes into this very word.
+func opensWord(n, w string) bool {
+	return regexp.MustCompile(`(^|[\s;&|(])(cd|pushd|chdir)(\s+-\S*)*\s+` + regexp.QuoteMeta(w)).MatchString(n)
 }
 
 // opensParent: a folder right above an engine folder is named as the end of a path, or the next
@@ -279,6 +285,9 @@ func (g guard) expandsInto(pattern, p string) bool {
 		}
 		if !partMatches(ws[i], ps[i]) {
 			return false
+		}
+		if strings.Contains(ws[i], "{") {
+			return true // a brace may hold slashes: the parts after it cannot be compared
 		}
 	}
 	return true
