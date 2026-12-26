@@ -149,15 +149,19 @@ func (g guard) named(n string) bool {
 // joinedRe: the folder given to a script in parts, as in join("Application Support", "IdeaTrail").
 var joinedRe = regexp.MustCompile(`application support[\s,/+]+ideatrail`)
 
-var stepUpRe = regexp.MustCompile(`(^|[\s/=(])\.\.([\s/;&|)]|$)`)
+var stepUpRe = regexp.MustCompile(`(^|[\s/=(<>{,;&|:])\.\.([\s/;&|)<>},]|$)`)
 
 // sweepRe: commands that read a whole folder tree (or could: an interpreter).
 var sweepRe = regexp.MustCompile(`(^|[\s;&|(/])(find|rg|fd|tree|tar|zip|rsync|ditto|du|python3?|node|perl|ruby)(\s|$)|\s-[a-z]{0,4}r[a-z]{0,4}(\s|$)|\s--recursive|(^|[\s;&|(/])cp\s+-[a-z]*a`)
 
+// reaches reads the text twice: a backslash is a separator on Windows, and a shell drops it.
 func (g guard) reaches(v string) bool {
-	n := normalize(v, g.rawHome)
-	unescaped := normalize(strings.ReplaceAll(v, `\`, ""), g.rawHome) // the shell drops a backslash inside a word
-	if g.named(n) || g.opensParent(n) || g.named(unescaped) || g.opensParent(unescaped) {
+	v = strings.NewReplacer("\\\r\n", "", "\\\n", "").Replace(v) // a line continued with a backslash is one line
+	return g.reachesForm(normalize(v, g.rawHome)) || g.reachesForm(normalize(strings.ReplaceAll(v, `\`, ""), g.rawHome))
+}
+
+func (g guard) reachesForm(n string) bool {
+	if g.named(n) || g.opensParent(n) {
 		return true
 	}
 	if stepUpRe.MatchString(n) { // cd into a neighbouring folder, then ".."
