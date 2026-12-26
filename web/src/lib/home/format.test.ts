@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayRange, daysSince, monthDay, shortDate } from "./format";
+import { dateTime, dayRange, daysSince, monthDay, shortDate } from "./format";
 
 const SEOUL = "Asia/Seoul";
 
@@ -17,5 +17,9 @@ describe("home dates", () => {
   it("counts whole days and never goes negative", () => {
     expect(daysSince("2026-11-01T00:00:00Z", new Date("2026-11-24T00:00:00Z"))).toBe(23);
     expect(daysSince("2026-11-25T00:00:00Z", new Date("2026-11-24T00:00:00Z"))).toBe(0);
+  });
+  it("adds the minute for a single record, in the viewer's time zone", () => {
+    expect(dateTime("2026-12-26T11:26:39Z", SEOUL)).toBe("26.12.26 20:26");
+    expect(dateTime("2026-12-26T15:05:00Z", SEOUL)).toBe("26.12.27 00:05");
   });
 });

@@ -146,7 +146,7 @@ test("a version's proof journey shows each step's real state, and the proof file
   const row = page.locator(".ver").first();
   await row.getByRole("button", { name: "원문 보기" }).click();
   const steps = row.locator(".journey li");
-  await expect(steps).toHaveText(["기록됨끝남", "지문 만듦끝남", "서버가 받아 확인함끝남", "GitHub 보관끝남", "블록체인 확산됨끝남"]);
+  await expect(steps).toHaveText([/^기록됨26\.09\.\d{2} \d{2}:12$/, "hash 생성끝남", "hash 등록 확인끝남", "GitHub 보관끝남", "블록체인 확산됨끝남"]);
 
   const download = page.waitForEvent("download");
   await row.getByRole("button", { name: "증명 파일 내려받기" }).click();

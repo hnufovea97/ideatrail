@@ -497,7 +497,7 @@ export const COPY = {
       notYet: "아직 GitHub에 올라가는 중이에요. 잠시 뒤에 다시 열어 보세요",
       same: "그날 그대로예요", // 5.6: 풀어 본 원문의 지문이 그날 서명된 지문과 같다
       changed: "그날 그대로가 아니에요. 이 원문은 기록할 때와 달라요",
-      noOriginal: "큰 파일이나 그림은 원문 없이 지문만 남아요",
+      noOriginal: "큰 파일이나 그림은 원문 없이 hash만 남아요",
       mismatch: "GitHub에 있는 증명이 이 기록과 달라요",
       unreadable: "원문을 열지 못했어요",
       diffTitle: "바로 앞 버전과 달라진 줄",
@@ -509,16 +509,16 @@ export const COPY = {
     },
     journey: { // 새 문구 (5.8: 기록이 지나온 길)
       title: "이 기록이 지나온 길",
-      steps: { recorded: "기록됨", fingerprint: "지문 만듦", signed: "서버가 받아 확인함", github: "GitHub 보관", chain: `블록체인 ${CHAIN_WORD}` },
+      steps: { recorded: "기록됨", fingerprint: "hash 생성", signed: "hash 등록 확인", github: "GitHub 보관", chain: `블록체인 ${CHAIN_WORD}` },
       state: { done: "끝남", doing: "진행 중", todo: "아직", warn: "확인 필요" },
       notes: {
         checking: "확인 중", unlinked: "연결 안 됨", uploading: "올라가는 중", failed: "열지 못했어요", different: "GitHub에 있는 것이 달라요",
-        changed: "원문이 달라졌어요", fingerprintOnly: "지문만 보관", waiting: "기다리는 중", mismatch: "두 곳 값이 달라요", invalid: "증명이 맞지 않아요",
+        changed: "원문이 달라졌어요", fingerprintOnly: "hash만 보관", waiting: "기다리는 중", mismatch: "두 곳 값이 달라요", invalid: "증명이 맞지 않아요",
       },
       export: "증명 파일 내려받기",
       exportNote: "이 파일에는 원문을 확인하는 열쇠가 들어 있어요. 원문 파일과 함께 안전한 곳에 두세요. 파일은 이 기기에서 바로 만들어지고 Ideatrail 서버를 거치지 않아요",
     },
-    fingerprint: "지문 앞뒤 3자리",
+    fingerprint: "hash 앞뒤 3자리",
     recordN: (n: number) => `기록 ${n}`, // 새 문구: 버전 이름이 없는 옛 기록
     routine: {
       title: (total: number, filled: number) => `루틴 점검 ${total}개 중 ${filled}개`,

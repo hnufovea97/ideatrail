@@ -1,4 +1,5 @@
 import { COPY } from "../../lib/copy";
+import { dateTime } from "../../lib/home/format";
 import type { VersionView } from "../../lib/model/read-model";
 import { exportBundle, exportName } from "../../lib/proof/bundle";
 import { saveJson } from "../../lib/proof/download";
@@ -17,7 +18,7 @@ export function ProofJourney({ version, source }: { version: VersionView; source
         {journeyOf(version, source).map((s) => (
           <li key={s.key} class={s.state}>
             <span>{j.steps[s.key]}</span>
-            <span class="st">{s.note ? j.notes[s.note] : j.state[s.state]}</span>
+            <span class="st">{s.key === "recorded" ? dateTime(version.server.recordedAt) : s.note ? j.notes[s.note] : j.state[s.state]}</span>
           </li>
         ))}
       </ol>

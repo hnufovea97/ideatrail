@@ -14,6 +14,12 @@ export function shortDate(iso: string, timeZone?: string): string {
   return `${y}.${m}.${d}`;
 }
 
+/** "26.11.03 09:12" */
+export function dateTime(iso: string, timeZone?: string): string {
+  const time = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
+  return `${shortDate(iso, timeZone)} ${time}`;
+}
+
 /** "11.03" */
 export function monthDay(iso: string, timeZone?: string): string {
   const { m, d } = ymd(iso, timeZone);
