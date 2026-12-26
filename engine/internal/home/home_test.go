@@ -22,8 +22,14 @@ func TestEnsureOwnerOnly(t *testing.T) {
 func TestRefusesSyncthingFolder(t *testing.T) {
 	root := t.TempDir()
 	_ = os.Mkdir(filepath.Join(root, ".stfolder"), 0o700)
-	if err := Ensure(filepath.Join(root, "a", "ideatrail")); !errors.Is(err, ErrSyncedFolder) {
+	err := Ensure(filepath.Join(root, "a", "ideatrail"))
+	if !errors.Is(err, ErrSyncedFolder) {
 		t.Fatalf("got %v", err)
+	}
+	// first real install: "inside a synced folder" alone did not say which folder to look at
+	var se *SyncedError
+	if !errors.As(err, &se) || se.Found != filepath.Join(root, ".stfolder") {
+		t.Fatalf("the marker's path is missing: %v", err)
 	}
 }
 

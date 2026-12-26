@@ -10,6 +10,7 @@ import (
 	"time"
 
 	ic "ideatrail/engine/internal/crypto"
+	gh "ideatrail/engine/internal/github"
 	"ideatrail/engine/internal/record"
 	"ideatrail/engine/internal/repo"
 	"ideatrail/engine/internal/state"
@@ -76,6 +77,25 @@ func sendConnectRequest(t *testing.T, e *env) *atomic.Int32 {
 		t.Fatal(err)
 	}
 	return countInbox(e, func() []any { return []any{map[string]string{"msg_id": id, "sealed": ic.B64(sealed)}} })
+}
+
+// v0.1.0 stopped without a word when GitHub refused; the dashboard just kept waiting.
+func TestFailedGitHubLoginTellsThePersonWhy(t *testing.T) {
+	e := newEnv(t, true)
+	fakeGitHub(t, e, func(string) error { return gh.ErrDenied })
+	sendConnectRequest(t, e)
+	told := make(chan string, 1)
+	e.e.Notify = func(s string) { told <- s }
+	e.e.idlePoll = fastIdle
+	e.e.startBackground()
+	select {
+	case s := <-told:
+		if s != msgGitHubDenied+msgGitHubTryAgain {
+			t.Fatalf("%q", s)
+		}
+	case <-time.After(idleTimeout):
+		t.Fatal("nothing was shown")
+	}
 }
 
 // Two windows, two clicks: a second code would replace the first one on the clipboard.

@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"unicode"
 
 	"ideatrail/engine/internal/api"
 	"ideatrail/engine/internal/config"
@@ -36,6 +37,8 @@ const (
 	msgKeyChanged  = "ideatrail: 새 버전의 서명 열쇠가 처음 설치한 것과 달라서 멈췄어요. 플러그인을 다시 설치해 주세요."
 	msgStateBroken = "ideatrail: 기록 도우미의 상태 파일을 읽지 못해서 멈췄어요. 도움말을 확인해 주세요."
 	msgSynced      = "ideatrail: 기록 도우미의 보관 폴더가 동기화 폴더(iCloud·Dropbox·Syncthing 등) 안에 있어서 멈췄어요."
+	msgSyncedFound = " 찾은 곳: "
+	msgSyncedFix   = " — 동기화 앱에서 이곳을 동기화하는지 본인이 직접 확인하고, 동기화에서 빼 주세요. AI에게 지우게 하지 마세요. 그다음 Claude Code를 다시 켜 주세요."
 	msgStartFailed = "ideatrail: 기록 도우미를 시작하지 못했어요. Claude Code를 다시 켜 주세요."
 	githubAPI      = "https://api.github.com"
 )
@@ -148,7 +151,10 @@ func runHook(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			return 2
 		}
 	case "session-start":
-		if home.Ensure(paths.Engine) != nil {
+		if err := home.Ensure(paths.Engine); err != nil {
+			if errors.Is(err, home.ErrSyncedFolder) { // the tools do not start either: this line is how the person learns why
+				fmt.Fprintln(stdout, syncedMessage(err))
+			}
 			return 0
 		}
 		if line := hooks.SessionStart(stdin, paths.Engine); line != "" {
@@ -203,6 +209,7 @@ func buildEngine() (*mcpserver.Engine, error) {
 		Pairing:    pairing.Deps{API: client, Keys: k, StateDir: paths.Engine, AppBase: config.App(), Open: pairing.OpenBrowser},
 		Computer:   computerName(),
 		UpdateGate: gate,
+		Notify:     showNotice,
 	}, nil
 }
 
@@ -211,7 +218,7 @@ func runMCP(stderr io.Writer) int {
 	if err != nil {
 		switch {
 		case errors.Is(err, home.ErrSyncedFolder):
-			fmt.Fprintln(stderr, msgSynced)
+			fmt.Fprintln(stderr, syncedMessage(err))
 		case errors.Is(err, update.ErrKeyChanged):
 			fmt.Fprintln(stderr, msgKeyChanged)
 		default:
@@ -226,6 +233,21 @@ func runMCP(stderr io.Writer) int {
 		return 1
 	}
 	return 0
+}
+
+// syncedMessage names the marker or folder that was found, on one line.
+func syncedMessage(err error) string {
+	var se *home.SyncedError
+	if !errors.As(err, &se) {
+		return msgSynced
+	}
+	found := strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return -1
+		}
+		return r
+	}, se.Found)
+	return msgSynced + msgSyncedFound + found + msgSyncedFix
 }
 
 // projectDir is the Claude Code project the MCP server serves.

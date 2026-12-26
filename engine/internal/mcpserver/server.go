@@ -45,6 +45,7 @@ type Engine struct {
 	Pairing    pairing.Deps
 	Computer   string
 	UpdateGate update.Status          // the update check made at start (Pending: a new version waits for approval)
+	Notify     func(string)           // shows the person one fixed sentence on screen; nil: nothing is shown
 	Home       func() (string, error) // the person's home folder; default os.UserHomeDir (tests inject a temp one)
 
 	timing      signupTiming  // zero: defaultSignupTiming
@@ -348,6 +349,7 @@ func (e *Engine) inboxRound(ctx context.Context) int {
 				defer cancel()
 				if err := repo.Connect(cctx, e.Repo); err != nil {
 					record.Journal(e.StateDir, "github_connect_failed: "+err.Error()) // these errors carry a status or a fixed text, never a token or body
+					e.notifyConnectFailed(cctx, err)
 				}
 				_, _ = repo.PushOutbox(cctx, e.Repo) // the token may be saved even if the link upload failed
 			}) {

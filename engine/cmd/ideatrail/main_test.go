@@ -48,6 +48,22 @@ func TestReleaseWithoutKeyRefusesToRun(t *testing.T) {
 	}
 }
 
+// First real install: Claude Code only said "not connected"; nothing named the folder to look at.
+func TestSessionStartNamesTheSyncedFolder(t *testing.T) {
+	h := t.TempDir()
+	t.Setenv("HOME", h)
+	t.Setenv("USERPROFILE", h)
+	t.Setenv("LOCALAPPDATA", filepath.Join(h, "AppData", "Local"))
+	marker := filepath.Join(h, ".stfolder")
+	if err := os.Mkdir(marker, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	code, out, _ := call(t, `{"session_id":"s1","cwd":"/"}`, "hook", "session-start")
+	if code != 0 || !strings.Contains(out, marker) || strings.Count(out, "\n") != 1 {
+		t.Fatalf("got %d %q", code, out)
+	}
+}
+
 func TestHookGuardExit2WithFixedMessage(t *testing.T) {
 	h := t.TempDir()
 	t.Setenv("HOME", h)

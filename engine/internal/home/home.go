@@ -4,13 +4,18 @@ package home
 
 import (
 	"errors"
-	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
 )
 
 var ErrSyncedFolder = errors.New("engine folder is inside a synced folder")
+
+// SyncedError carries what gave the synced folder away: a marker file, or the synced folder itself.
+type SyncedError struct{ Found string }
+
+func (e *SyncedError) Error() string { return ErrSyncedFolder.Error() + ": " + e.Found }
+func (e *SyncedError) Unwrap() error { return ErrSyncedFolder }
 
 // Dir returns the engine folder path (not created).
 func Dir() (string, error) {
@@ -40,8 +45,8 @@ func Dir() (string, error) {
 
 // Ensure creates dir owner-only, refusing synced locations.
 func Ensure(dir string) error {
-	if synced, why := Synced(dir); synced {
-		return fmt.Errorf("%w (%s)", ErrSyncedFolder, why)
+	if synced, found := Synced(dir); synced {
+		return &SyncedError{Found: found}
 	}
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err

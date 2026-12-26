@@ -1,14 +1,17 @@
 package mcpserver
 
 import (
+	"context"
 	"errors"
 	"strings"
 	"unicode"
 
+	gh "ideatrail/engine/internal/github"
 	"ideatrail/engine/internal/inbox"
 	"ideatrail/engine/internal/pairing"
 	"ideatrail/engine/internal/pathguard"
 	"ideatrail/engine/internal/record"
+	"ideatrail/engine/internal/state"
 )
 
 // Every sentence the AI can receive. Nothing from the server, GitHub, files or errors is ever
@@ -83,6 +86,43 @@ func recordError(err error) string {
 	default:
 		return msgFailed
 	}
+}
+
+// Shown to the person in a small window (never to the AI) when the GitHub login did not finish.
+const (
+	msgGitHubDenied   = "GitHub 화면에서 승인을 취소해서 멈췄어요."
+	msgGitHubExpired  = "GitHub 코드의 시간(15분)이 지나서 멈췄어요."
+	msgGitHubInstall  = "GitHub가 보관함 만들기를 허락하지 않았어요. GitHub 화면에서 [Install]과 [Authorize]를 모두 눌러야 해요."
+	msgGitHubNoRepo   = "GitHub에 비공개 보관함을 만들지 못했어요. 로그인한 GitHub 아이디가 맞는지 확인해 주세요."
+	msgGitHubOther    = "GitHub와 연결하지 못했어요. 인터넷 연결을 확인해 주세요."
+	msgGitHubTryAgain = " 다시 하려면 대시보드를 새로고침하고 [지금 만들기]를 눌러 주세요."
+)
+
+func connectError(err error) string {
+	why := msgGitHubOther
+	switch {
+	case errors.Is(err, gh.ErrDenied):
+		why = msgGitHubDenied
+	case errors.Is(err, gh.ErrExpired):
+		why = msgGitHubExpired
+	case errors.Is(err, gh.ErrNotInstalled):
+		why = msgGitHubInstall
+	case errors.Is(err, gh.ErrRepoUnsafe):
+		why = msgGitHubNoRepo
+	}
+	return why + msgGitHubTryAgain
+}
+
+// notifyConnectFailed stays silent when the engine is closing, and when only the upload of the link
+// is left (LinkPending: that is retried on its own). A failed reconnect is still told.
+func (e *Engine) notifyConnectFailed(ctx context.Context, err error) {
+	if e.Notify == nil || errors.Is(ctx.Err(), context.Canceled) {
+		return
+	}
+	if st, stErr := state.Read(e.StateDir); stErr == nil && st.LinkPending {
+		return
+	}
+	e.Notify(connectError(err))
 }
 
 func importError(err error) string {

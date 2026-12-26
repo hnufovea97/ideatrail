@@ -15,7 +15,7 @@ var jargon = regexp.MustCompile(`비트코인|코인|엔진|패스키|PRF|봉투
 func TestFixedSentencesUsePlainWords(t *testing.T) {
 	all := []string{msgPairing, msgPairingOpened, msgPairingFailed, msgNotRegistered, msgNotAllowed, msgBadInput, msgTooLarge,
 		msgQueueFull, msgOTSFailed, msgFailed, msgImportAsked, msgImportBad, msgImportTooMany, msgPublicRefusal,
-		suffixQueued, suffixBlocked}
+		suffixQueued, suffixBlocked, msgGitHubDenied, msgGitHubExpired, msgGitHubInstall, msgGitHubNoRepo, msgGitHubOther, msgGitHubTryAgain}
 	for _, s := range all {
 		if jargon.MatchString(s) || strings.Contains(s, "\n") {
 			t.Errorf("not plain: %q", s)

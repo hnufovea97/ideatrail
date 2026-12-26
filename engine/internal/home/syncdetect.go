@@ -7,7 +7,8 @@ import (
 	"strings"
 )
 
-// Synced reports whether p (or the nearest existing ancestor) lies in a synced folder, and why.
+// Synced reports whether p (or the nearest existing ancestor) lies in a synced folder, and the full path that
+// shows it (a sync tool's marker, or the synced folder).
 func Synced(p string) (bool, string) {
 	abs, err := filepath.Abs(p)
 	if err != nil {
@@ -46,8 +47,8 @@ func resolveExisting(p string) string {
 func syncedByMarker(p string) (bool, string) {
 	for cur := p; ; cur = filepath.Dir(cur) {
 		for _, m := range []string{".stfolder", ".dropbox", ".dropbox.cache", ".sync", ".owncloudsync.log", ".sync_journal.db"} {
-			if _, err := os.Stat(filepath.Join(cur, m)); err == nil {
-				return true, "marker " + m
+			if found := filepath.Join(cur, m); exists(found) {
+				return true, found
 			}
 		}
 		if filepath.Dir(cur) == cur {
@@ -55,6 +56,8 @@ func syncedByMarker(p string) (bool, string) {
 		}
 	}
 }
+
+func exists(p string) bool { _, err := os.Stat(p); return err == nil }
 
 func syncedByLocation(p string) (bool, string) {
 	var roots []string
@@ -81,7 +84,7 @@ func syncedByLocation(p string) (bool, string) {
 	}
 	for _, r := range roots {
 		if within(p, r) {
-			return true, "location " + filepath.Base(r)
+			return true, r
 		}
 	}
 	return false, ""
