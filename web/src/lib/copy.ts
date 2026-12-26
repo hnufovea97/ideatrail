@@ -123,7 +123,7 @@ export const COPY = {
     steps: [
       "버튼을 누르면 'ideatrail' 작은 창에 8자리 코드가 보여요. 코드는 이미 복사돼 있어요",
       "이어서 열리는 GitHub 화면의 칸에 붙여 넣고(Mac은 Cmd+V, Windows는 Ctrl+V) [Continue]를 눌러요",
-      "GitHub가 'Ideatrail'을 설치하고 승인할지 물으면 [Install]과 [Authorize]를 눌러 주세요",
+      "GitHub가 'Ideatrail'을 설치하고 승인할지 물으면 [Install]과 [Authorize]를 눌러 주세요. 저장소를 고르는 칸이 나오면 [Only select repositories]에서 하나만 골라도 돼요. 새 보관함은 저절로 더해져요",
       "GitHub에 'all set'이나 'Congratulations'가 나오면 끝났어요. 그 GitHub 탭을 닫고 이 화면으로 돌아오세요",
     ],
     action: "GitHub에 보관함 만들기",

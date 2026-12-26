@@ -5,7 +5,7 @@ AI와 작업하는 동안 기획·문서의 변화를 저절로 기록하고 날
 ## 설치
 
 ```
-/plugin marketplace add <배포 저장소>
+/plugin marketplace add hnufovea97/ideatrail-plugin
 /plugin install ideatrail@ideatrail
 ```
 
@@ -24,13 +24,13 @@ AI와 작업하는 동안 기획·문서의 변화를 저절로 기록하고 날
 
 | 항목 | 토큰(상한 추정) |
 |---|---:|
-| tool record | 642 |
+| tool record | 645 |
 | tool request_import | 96 |
 | tool set_record_words | 138 |
 | tool status | 68 |
-| tools subtotal | 944 |
-| skill (record) | 490 |
-| total | 1434 |
+| tools subtotal | 947 |
+| skill (record) | 524 |
+| total | 1471 |
 | 예산 | 합계 1500 · 스킬 600 |
 
 `node scripts/measure-tokens.mjs`로 다시 재요. 예산을 넘기면 종료 코드 1이에요.

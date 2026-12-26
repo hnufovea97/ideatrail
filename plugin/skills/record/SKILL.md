@@ -1,6 +1,6 @@
 ---
 name: ideatrail-record
-description: When working on plans, specs or code in a project connected to ideatrail, record meaningful changes with the ideatrail `record` tool.
+description: Use the ideatrail `record` tool, not another notes or memory tool, when the user says "기록해 줘" or names ideatrail (unless they name another place), and when plans, specs or code change meaningfully in a project connected to ideatrail.
 ---
 
 # Recording with ideatrail

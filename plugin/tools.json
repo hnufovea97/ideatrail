@@ -1,7 +1,7 @@
 [
   {
     "name": "record",
-    "description": "Record a meaningful change to an idea (plan decided, feature done, feedback applied), or a moment the user asks to keep (\"기록해 줘\" or in their own words). If it lives only in the conversation, first save it as a short Markdown note in the project folder (what was chosen, why, what was ruled out), then record that file. Not for typo fixes. The engine fingerprints, seals and anchors the files; you only describe.",
+    "description": "Record a meaningful change to an idea (plan decided, feature done, feedback applied), or a moment the user asks to keep (\"기록해 줘\", \"ideatrail에 기록\" or in their own words). If it lives only in the conversation, first save a short Markdown note in the project folder (what was chosen, why, what was ruled out), then record that file. Not typo fixes. The engine seals and anchors the files; you only describe.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
