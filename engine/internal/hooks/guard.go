@@ -149,13 +149,23 @@ func (g guard) named(n string) bool {
 // joinedRe: the folder given to a script in parts, as in join("Application Support", "IdeaTrail").
 var joinedRe = regexp.MustCompile(`application support[\s,/+]+ideatrail`)
 
+var stepUpRe = regexp.MustCompile(`(^|[\s/=(])\.\.([\s/;&|)]|$)`)
+
 // sweepRe: commands that read a whole folder tree (or could: an interpreter).
 var sweepRe = regexp.MustCompile(`(^|[\s;&|(/])(find|rg|fd|tree|tar|zip|rsync|ditto|du|python3?|node|perl|ruby)(\s|$)|\s-[a-z]{0,4}r[a-z]{0,4}(\s|$)|\s--recursive|(^|[\s;&|(/])cp\s+-[a-z]*a`)
 
 func (g guard) reaches(v string) bool {
 	n := normalize(v, g.rawHome)
-	if g.named(n) || g.opensParent(n) {
+	unescaped := normalize(strings.ReplaceAll(v, `\`, ""), g.rawHome) // the shell drops a backslash inside a word
+	if g.named(n) || g.opensParent(n) || g.named(unescaped) || g.opensParent(unescaped) {
 		return true
+	}
+	if stepUpRe.MatchString(n) { // cd into a neighbouring folder, then ".."
+		for _, form := range g.parentForms {
+			if strings.Contains(n, form+"/") {
+				return true
+			}
+		}
 	}
 	words := strings.FieldsFunc(n, func(r rune) bool { return strings.ContainsRune(" \t\r\n;&|()=<>,", r) })
 	atHome := g.cwd != "" && g.cwd == g.home
