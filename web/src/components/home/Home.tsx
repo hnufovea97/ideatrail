@@ -21,7 +21,10 @@ function emptyText(ideas: readonly IdeaView[], tab: Tab, query: string): string 
 /** The unlocked home (ADR-0018): server-view switch · tabs · search · sort · cards, and the chosen idea's life. */
 export function Home({ ideas, tools, userId, store, now, onRename }: Props) {
   const h = COPY.home;
-  const [server, setServer] = useState(true); // ADR-0018: on by default, every time the home opens
+  // founder 2026-12-26 (amends ADR-0018): off once there is a record to read, on while the home is empty;
+  // the person's own click wins until the home opens again
+  const [serverPick, setServerPick] = useState<boolean | null>(null);
+  const server = serverPick ?? ideas.length === 0;
   const [tab, setTab] = useState<Tab>("all");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortKey>(() => loadSort(store, userId));
@@ -50,7 +53,7 @@ export function Home({ ideas, tools, userId, store, now, onRename }: Props) {
   return (
     <div class={server ? "home srv" : "home"}>
       <div class="home-switch">
-        <ServerToggle checked={server} label={h.toggle} onChange={setServer} />
+        <ServerToggle checked={server} label={h.toggle} onChange={setServerPick} />
         <p class={server ? "server-note on" : "server-note"} aria-live="polite">{server ? h.serverNote : h.deviceNote}</p>
       </div>
       <div class={chosen ? "home-main picked" : "home-main"}>

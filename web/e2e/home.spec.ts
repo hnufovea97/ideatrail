@@ -1,16 +1,38 @@
 import { expect, test } from "@playwright/test";
-import { BUDGET, OPEN, PIANO, SWAP, deviceView, openHome, tamperExplorers } from "./helpers/home";
-import { expectClean, watch } from "./helpers/guards";
+import { BUDGET, OPEN, PIANO, SWAP, deviceView, openHome, seedIdeas, serverView, tamperExplorers } from "./helpers/home";
+import { openSignup, passStepOne } from "./helpers/flow";
+import { APP, expectClean, watch } from "./helpers/guards";
 
 test.use({ timezoneId: "Asia/Seoul", viewport: { width: 1280, height: 900 } });
 
 const cards = (page: import("@playwright/test").Page) => page.locator(".cards .card");
 const names = (page: import("@playwright/test").Page) => page.locator(".cards .card-name").allInnerTexts();
 
-test("server view is on first: names, stages and tags blurred; dates and blockchain state sharp (ADR-0018)", async ({ page }) => {
+test("an account with records opens with everything readable (founder 2026-12-26)", async ({ page }) => {
+  await openHome(page);
+  await expect(page.getByLabel("Ideatrail 서버가 가진 데이터")).not.toBeChecked();
+  await expect(cards(page).first()).toContainText(BUDGET);
+  await expect(page.locator(".home .locked.blur")).toHaveCount(0);
+});
+
+test("an account without records opens with the server view on, and the first record turns it off", async ({ page }) => {
+  const { engine } = await openSignup(page, { prf: true });
+  await passStepOne(page, engine);
+  page.once("dialog", (d) => void d.accept());
+  await page.goto(`${APP}/home`);
+  await page.getByRole("button", { name: OPEN }).click();
+  const toggle = page.getByLabel("Ideatrail 서버가 가진 데이터");
+  await expect(toggle).toBeChecked();
+  await seedIdeas(page, engine);
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); // the page's own refresh trigger
+  await expect(page.getByText("3개", { exact: true })).toBeVisible();
+  await expect(toggle).not.toBeChecked();
+});
+
+test("server view: names, stages and tags blurred; dates and blockchain state sharp (ADR-0018)", async ({ page }) => {
   const w = await watch(page);
   await openHome(page);
-  await expect(page.getByLabel("Ideatrail 서버가 가진 데이터")).toBeChecked();
+  await serverView(page);
   await expect(page.locator(".server-toggle .mark")).toBeVisible(); // the red hand-drawn circle
   await expect(page.getByText(/^선명한 글자는 Ideatrail이 보관하는 데이터예요/)).toBeVisible();
   const first = cards(page).first();

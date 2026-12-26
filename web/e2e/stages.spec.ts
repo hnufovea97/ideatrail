@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { BUDGET, OPEN, deviceView, openHome, rootSaves } from "./helpers/home";
+import { BUDGET, OPEN, deviceView, openHome, rootSaves, serverView } from "./helpers/home";
 
 test.use({ timezoneId: "Asia/Seoul", viewport: { width: 1280, height: 900 } });
 
@@ -58,6 +58,7 @@ test("rename the five stages: kept after a reload, never plain on the wire, pres
 
 test("server view on: the names are blurred and the rename button is gone", async ({ page }) => {
   await openHome(page);
+  await serverView(page);
   await page.locator(".cards .card").first().click();
   await expect(page.locator(".life")).toBeVisible();
   await expect(page.getByRole("button", { name: "이름 고치기" })).toHaveCount(0);

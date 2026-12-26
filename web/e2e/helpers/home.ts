@@ -157,6 +157,11 @@ export async function deviceView(page: Page): Promise<void> {
   await page.getByLabel("Ideatrail 서버가 가진 데이터").uncheck();
 }
 
+/** Turn the server-view switch on: only what the server has stays readable. */
+export async function serverView(page: Page): Promise<void> {
+  await page.getByLabel("Ideatrail 서버가 가진 데이터").check();
+}
+
 /** In 설정: make (or re-make) the recovery key, confirm the first four, save with the device lock; returns the key shown. */
 export async function makeRecoveryKey(page: Page, label: "만들기" | "다시 만들기"): Promise<string> {
   await page.getByRole("button", { name: label, exact: true }).click();

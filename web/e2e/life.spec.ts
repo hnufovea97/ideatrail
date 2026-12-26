@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { utf8 } from "@ideatrail/crypto/bytes";
 import { verifyBundle } from "../src/lib/proof/bundle";
 import type { Explorer } from "../src/lib/proof/explorers";
-import { BUDGET, PIANO, TEXT, blocks, deviceView, openHome, proofRepos } from "./helpers/home";
+import { BUDGET, PIANO, TEXT, blocks, deviceView, openHome, proofRepos, serverView } from "./helpers/home";
 
 test.use({ timezoneId: "Asia/Seoul", viewport: { width: 1280, height: 900 } });
 
@@ -70,8 +70,9 @@ test("no score, grade or percent anywhere on the home or idea life (CLAUDE.md ru
 
 test("a version row opens to a GitHub-not-linked notice with a connect button; the server's view never opens it (5.13)", async ({ page }) => {
   await openHome(page);
+  await serverView(page);
   await page.locator(".cards .card").first().click();
-  await expect(page.getByRole("button", { name: "원문 보기" })).toHaveCount(0); // server view is on at first
+  await expect(page.getByRole("button", { name: "원문 보기" })).toHaveCount(0);
   await deviceView(page);
   await page.locator(".cards .card").filter({ hasText: BUDGET }).click();
   const row = page.locator(".ver").first();
