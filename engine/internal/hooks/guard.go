@@ -171,7 +171,7 @@ func (g guard) reaches(v string) bool {
 	atHome := g.cwd != "" && g.cwd == g.home
 	for _, w := range words {
 		if g.home != "" && trimSlash(w) == g.home {
-			if sweepRe.MatchString(n) {
+			if sweepRe.MatchString(n) || g.homeInVariable(n) {
 				return true
 			}
 			atHome = true // cd ~: later relative words start here
@@ -189,9 +189,20 @@ func (g guard) reaches(v string) bool {
 		}
 		if atHome && g.leadsIn(g.home+"/"+w) {
 			// a bare word such as "library" is a folder only where the command opens or sweeps it
-			if strings.ContainsAny(w, "/*?[{") || strings.Contains(n, "cd "+w) || sweepRe.MatchString(n) {
+			if strings.ContainsAny(w, "/*?[{") || strings.Contains(n, "cd "+w) || strings.Contains(n, "pushd "+w) || strings.Contains(n, "chdir "+w) || sweepRe.MatchString(n) {
 				return true
 			}
+		}
+	}
+	return false
+}
+
+// homeInVariable: H=~ hides where a later $H/... leads.
+func (g guard) homeInVariable(n string) bool {
+	for _, stmt := range strings.FieldsFunc(n, func(r rune) bool { return strings.ContainsRune(" \t\r\n;&|()", r) }) {
+		name, value, ok := strings.Cut(stmt, "=")
+		if ok && trimSlash(value) == g.home && !strings.HasPrefix(name, "-") {
+			return true
 		}
 	}
 	return false
@@ -270,11 +281,11 @@ func (g guard) expandsInto(pattern, p string) bool {
 }
 
 func partMatches(pattern, name string) bool {
-	if i := strings.IndexByte(pattern, '{'); i >= 0 { // {a,b} is not evaluated: the text before it decides
+	if i := strings.IndexAny(pattern, "{["); i >= 0 { // {a,b} and [!x] are not evaluated (shells differ from Go): the text before them decides
 		pattern = pattern[:i] + "*"
 	}
 	ok, err := path.Match(pattern, name)
-	return ok && err == nil
+	return ok || err != nil // unreadable pattern: assume it matches
 }
 
 var absRe = regexp.MustCompile(`^([a-z]:)?/`) // "/x" or "c:/x"
