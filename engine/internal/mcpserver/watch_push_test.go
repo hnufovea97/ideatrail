@@ -20,25 +20,15 @@ import (
 	"ideatrail/engine/internal/testsrv"
 )
 
-// G1: the select_folders answer started the first import and the watcher stopped at once; the
-// records reached the API but their GitHub commits stayed queued until some later tool call. The
-// watcher must run until the import is recorded, uploaded and pushed.
-func TestWatcherPushesTheFirstImportBeforeItStops(t *testing.T) {
-	e := newEnv(t, true)
+// fakeGitHub points the engine at a fake GitHub whose device login is approved at once.
+func fakeGitHub(t *testing.T, e *env, showCode func(string) error) *githubtest.Fake {
+	t.Helper()
 	fake := githubtest.New(t)
 	for _, h := range []struct{ method, path string }{{"PUT", "/v1/storage-link"}, {"POST", "/v1/repo-heads"}, {"POST", "/v1/anchors/:id/synced"}} {
 		e.srv.Handle(h.method, h.path, func(w http.ResponseWriter, r *http.Request, _ []byte, _ string) {
 			testsrv.JSON(w, 200, map[string]any{})
 		})
 	}
-	e.srv.Handle("GET", "/v1/import-allowance", func(w http.ResponseWriter, r *http.Request, _ []byte, _ string) {
-		testsrv.JSON(w, 200, map[string]any{"remaining": 200})
-	})
-	var posted atomic.Int32
-	e.srv.Handle("POST", "/v1/records", func(w http.ResponseWriter, r *http.Request, _ []byte, _ string) {
-		posted.Add(1)
-		testsrv.JSON(w, 201, map[string]any{})
-	})
 	tokenSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(r.URL.Path, "/code") {
 			_, _ = w.Write([]byte(`{"device_code":"dc","user_code":"ABCD-1234","expires_in":900,"interval":5}`))
@@ -50,7 +40,24 @@ func TestWatcherPushesTheFirstImportBeforeItStops(t *testing.T) {
 	noSleep := func(context.Context, time.Duration) error { return nil }
 	e.e.Repo.GitHubBase, e.e.Repo.Sleep = fake.URL, noSleep
 	e.e.Repo.Flow = &gh.DeviceFlow{ClientID: "Iv1", CodeURL: tokenSrv.URL + "/code", TokenURL: tokenSrv.URL + "/token",
-		Open: func(string) error { return nil }, ShowCode: func(string) error { return nil }, Sleep: noSleep}
+		Open: func(string) error { return nil }, ShowCode: showCode, Sleep: noSleep}
+	return fake
+}
+
+// G1: the select_folders answer started the first import and the watcher stopped at once; the
+// records reached the API but their GitHub commits stayed queued until some later tool call. The
+// watcher must run until the import is recorded, uploaded and pushed.
+func TestWatcherPushesTheFirstImportBeforeItStops(t *testing.T) {
+	e := newEnv(t, true)
+	fake := fakeGitHub(t, e, func(string) error { return nil })
+	e.srv.Handle("GET", "/v1/import-allowance", func(w http.ResponseWriter, r *http.Request, _ []byte, _ string) {
+		testsrv.JSON(w, 200, map[string]any{"remaining": 200})
+	})
+	var posted atomic.Int32
+	e.srv.Handle("POST", "/v1/records", func(w http.ResponseWriter, r *http.Request, _ []byte, _ string) {
+		posted.Add(1)
+		testsrv.JSON(w, 201, map[string]any{})
+	})
 	if err := repo.Connect(context.Background(), e.e.Repo); err != nil {
 		t.Fatal(err)
 	}

@@ -47,7 +47,8 @@ type Engine struct {
 	UpdateGate update.Status          // the update check made at start (Pending: a new version waits for approval)
 	Home       func() (string, error) // the person's home folder; default os.UserHomeDir (tests inject a temp one)
 
-	timing      signupTiming // zero: defaultSignupTiming
+	timing      signupTiming  // zero: defaultSignupTiming
+	idlePoll    time.Duration // zero: defaultIdlePoll
 	bg          sync.Mutex
 	pairMu      sync.Mutex
 	lastPairing time.Time
@@ -131,11 +132,7 @@ func (e *Engine) Server() *mcp.Server {
 // Run serves over stdio until the client disconnects.
 func (e *Engine) Run(ctx context.Context) error {
 	defer e.Close(closeWait)
-	e.goSafe(func() {
-		sctx, cancel := context.WithTimeout(e.ctxBase(), backgroundBudget)
-		defer cancel()
-		e.StartUpdateGate(sctx)
-	})
+	e.startBackground()
 	return e.Server().Run(ctx, &mcp.StdioTransport{})
 }
 
@@ -342,6 +339,11 @@ func (e *Engine) inboxRound(ctx context.Context) int {
 		if ev.Kind == "connect_github" && e.connecting.CompareAndSwap(false, true) { // one GitHub login at a time
 			if !e.goSafe(func() {
 				defer e.connecting.Store(false)
+				unlock, err := state.LockFile(e.StateDir, connectLock, 0)
+				if err != nil {
+					return // another window already shows a code: a second one would replace it on the clipboard
+				}
+				defer unlock()
 				cctx, cancel := context.WithTimeout(e.ctxBase(), 16*time.Minute)
 				defer cancel()
 				if err := repo.Connect(cctx, e.Repo); err != nil {
@@ -370,6 +372,11 @@ func (e *Engine) resumeImport() {
 	}
 	if !e.goSafe(func() {
 		defer e.importing.Store(false)
+		unlock, err := state.LockFile(e.StateDir, importLock, 0)
+		if err != nil {
+			return // another window is running this import
+		}
+		defer unlock()
 		ictx, cancel := context.WithTimeout(e.ctxBase(), importBudget)
 		defer cancel()
 		_, _ = record.ResumeImport(ictx, e.Record, record.ImportLimit)

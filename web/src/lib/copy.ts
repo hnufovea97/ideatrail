@@ -128,7 +128,7 @@ export const COPY = {
     ],
     action: "GitHub에 보관함 만들기",
     later: "나중에",
-    waiting: "GitHub 화면에서 코드를 붙여 넣고 [Authorize]까지 눌러 주세요. GitHub에 'all set'이 나오면 그 탭을 닫고 이 화면으로 돌아오세요. 이 화면은 저절로 넘어가요.", // 새 문구
+    waiting: "Claude Code가 켜져 있으면 1분 안에 코드가 담긴 작은 창이 떠요. 이어서 열리는 GitHub 화면에서 코드를 붙여 넣고 [Authorize]까지 눌러 주세요. GitHub에 'all set'이 나오면 그 탭을 닫고 이 화면으로 돌아오세요. 이 화면은 저절로 넘어가요.", // 새 문구
     banner: "증명 보관함을 아직 안 만들었어요. 만들어 두면 증명이 사용자의 GitHub에도 남아요", // 새 문구
     bannerAction: "지금 만들기",
   },
